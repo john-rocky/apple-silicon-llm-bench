@@ -12,7 +12,7 @@
 #          CELLS_FILE=scripts/cells_full_warm_matrix.txt scripts/bench_warm_matrix_iphone.sh run
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-DEV="${DEV:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"
+DEV="${DEV:?set DEV to the devicectl identifier of the iPhone, from xcrun devicectl list devices}"
 APP="${APP:-com.example.CoreMLLLMChat}"
 B="$HOME/bench-staging"
 # WARNING (2026-07-27): this pin is for the JUNE mlx-swift-lm only. Once the checkout has

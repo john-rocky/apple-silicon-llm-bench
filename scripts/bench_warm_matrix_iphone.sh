@@ -23,7 +23,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-DEV="${DEV:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"   # devicectl id, iPhone 17 Pro
+DEV="${DEV:-}"   # devicectl id, iPhone 17 Pro
 APP="${APP:-com.example.CoreMLLLMChat}"              # borrowed App ID (memory entitlements)
 RUNS="${RUNS:-4}"
 TASK="${TASK:-short-chat}"
@@ -99,6 +99,7 @@ run_cell(){ # <runtime> <model-id>
 }
 
 cmd_stage(){
+  : "${DEV:?set DEV to the devicectl identifier of the iPhone, from xcrun devicectl list devices}"
   log "side-load Core AI 0.6B/1.7B bundles + LiteRT 1.7B int4"
   for b in qwen3_0_6b_ane_pure4bit:qwen3_0_6b_ane qwen3_0_6b_gpu:qwen3_0_6b_gpu \
            qwen3_1_7b_gpu:qwen3_1_7b_gpu; do
@@ -117,6 +118,7 @@ cmd_stage(){
 }
 
 cmd_run(){
+  : "${DEV:?set DEV to the devicectl identifier of the iPhone, from xcrun devicectl list devices}"
   mkdir -p "$OUT/device-jsonl"
   # Stamp once per campaign (kept across re-invocations, so an interrupted campaign
   # resumed later still picks up every cell captured since the campaign began).
@@ -151,6 +153,7 @@ cmd_run(){
 }
 
 cmd_pull(){
+  : "${DEV:?set DEV to the devicectl identifier of the iPhone, from xcrun devicectl list devices}"
   mkdir -p "$OUT"
   # No stamp yet (recovery of an aborted session) -> pull everything (1970 stamp).
   [ -f "$(STAMP)" ] || touch -t 197001010000 "$(STAMP)"

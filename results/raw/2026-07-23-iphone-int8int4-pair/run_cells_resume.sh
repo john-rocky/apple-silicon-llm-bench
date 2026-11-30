@@ -3,7 +3,7 @@
 # per-cell retry (killall CoreDeviceService + reconnect wait + one retry).
 # DeepSeek q8 (18:22, run_ok=4) is already captured; DeepSeek int4 re-runs last.
 set -u
-DEVICE=A6F3E849-1947-5202-9AD1-9C881CA58EEF
+DEVICE="<device-id>"
 APP=com.example.CoreMLLLMChat
 OUT="$(cd "$(dirname "$0")" && pwd)"
 CELLS=(

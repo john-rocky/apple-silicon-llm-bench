@@ -14,13 +14,13 @@
 # Auto-Lock Never, no other use during the run (~75 min).
 #
 # Usage: scripts/bench_litert_0150_iphone.sh [UDID]
-#   Off this machine: BENCH_UDID (or arg 1) selects the device — see
+#   BENCH_UDID (or arg 1) selects the device; there is no default — see
 #   `xcrun devicectl list devices`. OUT overrides the output dir; the default is
 #   date-stamped so a re-run can never clobber the published 2026-08-04 campaign
 #   (results/raw/2026-08-04-litert-0150-iphone).
 set -euo pipefail
 
-UDID="${1:-${BENCH_UDID:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}}"
+UDID="${1:-${BENCH_UDID:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 1 or set BENCH_UDID}}"
 BUNDLE_ID="com.daisukemajima.llmbench"
 MODEL="litert-community/gemma-4-E2B-it-litert-lm"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

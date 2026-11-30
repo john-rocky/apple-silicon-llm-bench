@@ -2,7 +2,7 @@
 # Retest pass 2: the 3 cells that started thermal=fair in pass 1.
 # Temp-gated: wait for battery skin temp <= 30C (max 30 min) before each cell.
 set -u
-DEVICE=A6F3E849-1947-5202-9AD1-9C881CA58EEF
+DEVICE="<device-id>"
 APP=com.example.CoreMLLLMChat
 OUT="$(cd "$(dirname "$0")" && pwd)"
 MODELS=(

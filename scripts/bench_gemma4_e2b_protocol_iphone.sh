@@ -44,8 +44,8 @@ set -uo pipefail
 # scratchpad copy silently wrote three cells' console logs into <scratchpad>/results/raw/
 # instead of the repo, and the campaign summariser reported the MLX arm as missing.
 REPO="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
-DEV="${DEV:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"
-ECID="${ECID:-00008150-0018713A0207801C}"
+DEV="${DEV:?set DEV to the devicectl identifier of the iPhone, from xcrun devicectl list devices}"
+ECID="${ECID:?set ECID to the UDID of the iPhone}"
 APP="${APP:-com.example.CoreMLLLMChat}"
 DD="${DD:-$HOME/bench-dd}"
 CAMPAIGN="${CAMPAIGN:-$(date +%F)-gemma4-e2b-protocol}"

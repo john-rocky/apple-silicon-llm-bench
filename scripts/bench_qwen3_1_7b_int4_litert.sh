@@ -9,9 +9,9 @@
 #   cd ~/code/litertlm-convert && FORCE_SPM=1 .venv/bin/python scripts/export_simple_template.py \
 #     Qwen/Qwen3-1.7B out/qwen3_1_7b_mixed4 templates/chatml_simple.jinja MIXED4
 #
-# Usage: scripts/bench_qwen3_1_7b_int4_litert.sh [udid]
+# Usage: scripts/bench_qwen3_1_7b_int4_litert.sh <udid>
 set -euo pipefail
-UDID="${1:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"   # iPhone 17 Pro
+UDID="${1:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 1}"   # iPhone 17 Pro
 MODEL_ID="litert-local/qwen3-1.7b-int4"
 DEVDIR="litert-local__Qwen3-1.7B-int4"              # hfRepoId 'litert-local/Qwen3-1.7B-int4' -> '/'→'__'
 LITERT_SRC="$HOME/code/litertlm-convert/out/qwen3_1_7b_mixed4/model.litertlm"

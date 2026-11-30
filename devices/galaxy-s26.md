@@ -12,7 +12,7 @@
 - First measured: 2026-08-25 (this repo's first flagship Android row space);
   Android version + security patch are recorded per run in the JSON
   (`device.systemVersion` / `device.securityPatch`).
-- Access: adb over USB, serial RFGL80R6A6H. USB debugging authorized.
+- Access: adb over USB, serial `<serial>`. USB debugging authorized.
 - Power/screen policy for speed cells: USB attached, screen on
   (`conditions.screen: "on-usb"`) — same protocol as pixel-8a.md. Energy
   cells: manual, unplugged (methodology/android.md).

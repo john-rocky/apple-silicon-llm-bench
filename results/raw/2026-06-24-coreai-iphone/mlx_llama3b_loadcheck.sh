@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-DEV=A6F3E849-1947-5202-9AD1-9C881CA58EEF; APP=com.iosllmbenchmark.benchmarkapp
+DEV="<device-id>"; APP=com.iosllmbenchmark.benchmarkapp
 STG="<work>/mlx_llama3b"
 DEST="Documents/models/mlx/mlx-community__Llama-3.2-3B-Instruct-4bit"
 RES=~/Downloads/ios-llm-benchmark/results/raw/2026-06-24-coreai-iphone/extemb-isolation

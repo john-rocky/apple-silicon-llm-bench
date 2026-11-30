@@ -2,7 +2,7 @@
 # Sequential driver: 4 own-int4 LiteRT cells on iPhone 17 Pro, --runs 4 each
 # (cold run1 + warm median r2-4, same methodology as 2026-07-14-iphone-int4).
 set -u
-DEVICE=A6F3E849-1947-5202-9AD1-9C881CA58EEF
+DEVICE="<device-id>"
 APP=com.example.CoreMLLLMChat
 OUT="$(cd "$(dirname "$0")" && pwd)"
 MODELS=(

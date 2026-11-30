@@ -31,7 +31,7 @@
 #
 set -euo pipefail
 
-UDID="${1:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"   # DaisukeのiPhone (iPhone 17 Pro)
+UDID="${1:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 1}"   # iPhone 17 Pro
 # com.iosllmbenchmark.benchmarkapp (the project's canonical id) is NOT registerable — "not
 # available", taken by another team; automatic signing cannot mint a profile for it, CLI and
 # Xcode GUI alike. Build AND drive with an override id

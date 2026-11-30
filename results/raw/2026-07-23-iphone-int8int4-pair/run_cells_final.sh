@@ -2,7 +2,7 @@
 # Final 2 cells (Phi int4 + DeepSeek int4 re-run). Retry WITHOUT killall —
 # killing CoreDeviceService drops the WiFi tunnel for >5 min (19:26 lesson).
 set -u
-DEVICE=A6F3E849-1947-5202-9AD1-9C881CA58EEF
+DEVICE="<device-id>"
 APP=com.example.CoreMLLLMChat
 OUT="$(cd "$(dirname "$0")" && pwd)"
 CELLS=(

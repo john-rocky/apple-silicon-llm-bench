@@ -5,12 +5,12 @@
 # freshly rebooted + unplugged phone, long-context-1024 cells, ABAB interleave n=4/side.
 # Purpose: decide whether the +17% deep-context resident (849 → 996 MB vs the July
 # session) is a 0.15 change or cross-session drift. Footprint is expected flat.
-# Off this machine: BENCH_UDID (or arg 1) selects the device. OUT overrides the
+# BENCH_UDID (or arg 1) selects the device; there is no default. OUT overrides the
 # output dir; the default is date-stamped in THIS repo (the original pointed at the
 # historical ~/code/apple-silicon-llm-bench clone — audit gap 1-3 — and a re-run
 # must not clobber the published 2026-08-04 campaign either way).
 set -euo pipefail
-UDID="${1:-${BENCH_UDID:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}}"
+UDID="${1:-${BENCH_UDID:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 1 or set BENCH_UDID}}"
 B015="com.daisukemajima.llmbench"
 B014="com.daisukemajima.llmbench014"
 MODEL="litert-community/gemma-4-E2B-it-litert-lm"

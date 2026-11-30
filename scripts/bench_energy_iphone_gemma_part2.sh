@@ -12,7 +12,7 @@
 # J/token + average W + tokens/Wh in the result JSON (energySource "battery-1pct").
 set -uo pipefail
 
-UDID="${1:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"
+UDID="${1:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 1}"
 BUNDLE_ID="${YARDSTICK_BUNDLE_ID:-com.daisukemajima.llmbench}"
 SUSTAIN="${SUSTAIN_SECONDS:-600}"
 PULL="/tmp/gemma4-energy-part2"

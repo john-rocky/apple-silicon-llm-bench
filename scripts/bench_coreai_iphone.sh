@@ -11,10 +11,10 @@
 # Requires: iPhone on iOS 27 (udid below); Xcode 27 + coreai-build; the
 # coreai-models Swift package symlinked at ios/BenchmarkApp/Vendored/coreai-models.
 #
-# Usage: scripts/bench_coreai_iphone.sh [udid]
+# Usage: scripts/bench_coreai_iphone.sh <udid>
 set -euo pipefail
 
-UDID="${1:-00008150-0018713A0207801C}"          # iPhone 17 Pro (iPhone18,1, arch h18p)
+UDID="${1:?pass the UDID of the iPhone as argument 1}"          # iPhone 17 Pro (iPhone18,1, arch h18p)
 ARCH="${COREAI_ARCH:-h18p}"
 BUNDLE_ID="${YARDSTICK_BUNDLE_ID:-com.iosllmbenchmark.benchmarkapp}"   # override for your own App ID
 TEAM="${YARDSTICK_TEAM:-MFN25KNUGJ}"                                # override for your own team

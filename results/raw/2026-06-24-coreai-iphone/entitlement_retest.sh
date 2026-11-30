@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-DEV=A6F3E849-1947-5202-9AD1-9C881CA58EEF; APP=com.iosllmbenchmark.benchmarkapp
+DEV="<device-id>"; APP=com.iosllmbenchmark.benchmarkapp
 RES=~/Downloads/ios-llm-benchmark/results/raw/2026-06-24-coreai-iphone/extemb-isolation
 OUT=~/code/litertlm-convert/out
 SCR="<work>/llama3b"

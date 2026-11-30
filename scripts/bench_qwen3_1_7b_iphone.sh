@@ -16,9 +16,9 @@
 # Then plug in the iPhone (unlocked, trusted) and run this. As always: --console the LiteRT row once
 # by hand first (a non-interactive launch can't attach) to confirm it INVOKES before trusting JSONL.
 #
-# Usage: scripts/bench_qwen3_1_7b_iphone.sh [udid]
+# Usage: scripts/bench_qwen3_1_7b_iphone.sh <udid>
 set -euo pipefail
-UDID="${1:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"   # DaisukeのiPhone (iPhone 17 Pro)
+UDID="${1:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 1}"   # iPhone 17 Pro
 SIZE_FS="1_7b"          # export-folder convention (qwen3_1_7b_*)
 SIZE_ID="1.7b"          # catalog-id convention   (core-ai/qwen3-1.7b-*)
 MLX_REPO="mlx-community/Qwen3-1.7B-4bit"

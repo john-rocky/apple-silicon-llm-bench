@@ -13,7 +13,7 @@
 # Speed/memory: USB plugged is fine. Energy: device MUST be unplugged (see runbook).
 set -uo pipefail
 
-DEV="${DEV:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"   # devicectl identifier (override via env)
+DEV="${DEV:?set DEV to the devicectl identifier of the iPhone, from xcrun devicectl list devices}"   # devicectl identifier (override via env)
 APP=com.iosllmbenchmark.benchmarkapp
 ROOT=~/Downloads/ios-llm-benchmark
 MAN="$ROOT/results/raw/2026-06-25-comprehensive/manifest.tsv"

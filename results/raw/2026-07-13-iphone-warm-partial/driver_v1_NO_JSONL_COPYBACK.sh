@@ -1,7 +1,7 @@
 #!/bin/bash
 # Warm re-capture campaign Tier 1 — iPhone 17 Pro
 # Protocol: --runs 4 per cell (run1=cold(b), runs2-4=warm(a) median); 100s cooldown between cells.
-DEV=A6F3E849-1947-5202-9AD1-9C881CA58EEF
+DEV="<device-id>"
 APP=com.example.CoreMLLLMChat
 CELLS=(
   "mlx-swift mlx-community/Qwen3-0.6B-4bit"

@@ -4,7 +4,7 @@
 # for pairing; each pair must be same-session). No pushes needed. No killall on
 # retry (07-23 lesson). Waits for unplug + 300 s settle before cells.
 set -u
-DEVICE=A6F3E849-1947-5202-9AD1-9C881CA58EEF
+DEVICE="<device-id>"
 APP=com.example.CoreMLLLMChat
 OUT="$(cd "$(dirname "$0")" && pwd)"
 CELLS=(

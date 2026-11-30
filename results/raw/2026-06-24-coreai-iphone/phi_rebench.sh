@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-DEV=A6F3E849-1947-5202-9AD1-9C881CA58EEF; APP=com.iosllmbenchmark.benchmarkapp
+DEV="<device-id>"; APP=com.iosllmbenchmark.benchmarkapp
 PHI=~/code/litertlm-convert/out/_litertcomm/phi-4-mini/Phi-4-mini-instruct_multi-prefill-seq_q8_ekv4096.litertlm
 DEST="Documents/models/litert-lm/litert-local__Qwen3-1.7B-int4"   # reuse an existing litert id's dir
 RES=~/Downloads/ios-llm-benchmark/results/raw/2026-06-24-coreai-iphone/extemb-isolation

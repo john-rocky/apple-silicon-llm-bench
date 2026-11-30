@@ -25,7 +25,7 @@
 #
 set -euo pipefail
 
-UDID="${1:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"
+UDID="${1:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 1}"
 BUNDLE_ID="${YARDSTICK_BUNDLE_ID:-com.daisukemajima.llmbench}"
 TEAM="${YARDSTICK_TEAM:-MFN25KNUGJ}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

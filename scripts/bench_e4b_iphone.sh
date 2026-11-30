@@ -14,7 +14,7 @@
 #   bench_e4b_iphone.sh speed    # run the 3-way, write results/raw/<date>-gemma4-e4b-iphone/speed.jsonl
 #   bench_e4b_iphone.sh all      # stage then speed
 set -uo pipefail
-DEV="${DEV:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"          # iPhone 17 Pro
+DEV="${DEV:?set DEV to the devicectl identifier of the iPhone, from xcrun devicectl list devices}"          # iPhone 17 Pro
 APP=com.iosllmbenchmark.benchmarkapp
 ROOT=~/Downloads/ios-llm-benchmark
 OUT="$ROOT/results/raw/2026-07-06-gemma4-e4b-iphone"; mkdir -p "$OUT"

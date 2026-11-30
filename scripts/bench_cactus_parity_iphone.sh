@@ -19,8 +19,8 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-DEV="${DEV:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"   # devicectl id, iPhone 17 Pro (iPhone18,1)
-ECID="${ECID:-00008150-0018713A0207801C}"            # xcodebuild -destination id
+DEV="${DEV:?set DEV to the devicectl identifier of the iPhone, from xcrun devicectl list devices}"   # devicectl id, iPhone 17 Pro (iPhone18,1)
+ECID="${ECID:?set ECID to the UDID of the iPhone}"            # xcodebuild -destination id
 APP="${APP:-com.example.CoreMLLLMChat}"              # borrowed App ID (both memory caps)
 CACTUS_APP="${CACTUS_APP:-com.coreai.gemmaplebench}" # borrowed App ID for CactusTest
 DD="${DD:-/tmp/bench-dd}"

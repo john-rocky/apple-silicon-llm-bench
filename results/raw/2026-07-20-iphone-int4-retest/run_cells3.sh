@@ -2,7 +2,7 @@
 # Retest pass 3 (unplugged, WiFi devicectl): the 3 cells that were thermal=fair.
 # Temp-gated: wait for battery virtual temp <= 30C (max 45 min) before each cell.
 set -u
-DEVICE=A6F3E849-1947-5202-9AD1-9C881CA58EEF
+DEVICE="<device-id>"
 APP=com.example.CoreMLLLMChat
 OUT="$(cd "$(dirname "$0")" && pwd)"
 MODELS=(

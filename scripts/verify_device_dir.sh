@@ -7,13 +7,13 @@
 # This compares the local listing with `devicectl device info files` and re-pushes
 # the difference one file at a time.
 #
-#   scripts/verify_device_dir.sh <local-dir> <device-subdirectory> [udid] [bundle-id]
+#   scripts/verify_device_dir.sh <local-dir> <device-subdirectory> <udid> [bundle-id]
 #
 # Flat directories only (the Cactus CQ bundles are flat). Exit 0 = device matches.
 set -uo pipefail
 
 LOCAL="${1:?local dir}"; DEVDIR="${2:?device subdirectory (Documents/…)}"
-UDID="${3:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"
+UDID="${3:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 3}"
 BUNDLE_ID="${4:-com.daisukemajima.llmbench}"
 
 tmp_local="$(mktemp)"; tmp_dev="$(mktemp)"; trap 'rm -f "$tmp_local" "$tmp_dev"' EXIT

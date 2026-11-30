@@ -8,9 +8,9 @@
 # first) so the device's Documents/results doesn't accumulate across sessions, side-loads, runs,
 # pulls + imports with generator-compatible names (strip mlx -4bit, keep core-ai -gpu/-ane).
 #
-# Usage: scripts/bench_qwen3_4b_iphone.sh [udid]
+# Usage: scripts/bench_qwen3_4b_iphone.sh <udid>
 set -euo pipefail
-UDID="${1:-A6F3E849-1947-5202-9AD1-9C881CA58EEF}"
+UDID="${1:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 1}"
 SIZE="4b"
 LITERT_REPO="litert-community/Qwen3-4B"; LITERT_FILE="qwen3_4b_mixed_int4.litertlm"
 MLX_REPO="mlx-community/Qwen3-4B-4bit"

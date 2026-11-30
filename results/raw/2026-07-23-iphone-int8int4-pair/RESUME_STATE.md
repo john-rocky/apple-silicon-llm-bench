@@ -20,7 +20,7 @@ Phi q8 = first-ever valid iPhone cell for that model (June OOM was pre-entitleme
 
 **To resume when the device is back** (wake screen or replug; if replugged, unplug
 again before cells + 300 s settle):
-1. `xcrun devicectl device info details --device A6F3E849-…` nudges the tunnel once awake.
+1. `xcrun devicectl device info details --device <device-id>` nudges the tunnel once awake.
 2. `run_cells_final.sh`
 3. Pull ALL of today's run JSONs from `Documents/results` (24 so far + 8 final) into
    `device-jsonl/`, validate init-thermal=nominal + unplugged per run, compute pair

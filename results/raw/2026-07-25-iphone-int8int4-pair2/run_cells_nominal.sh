@@ -3,7 +3,7 @@
 # pass started thermal=fair — 300 s post-charge settle was not enough), then the
 # 4 cells with 240 s gaps. No killall on retry.
 set -u
-DEVICE=A6F3E849-1947-5202-9AD1-9C881CA58EEF
+DEVICE="<device-id>"
 APP=com.example.CoreMLLLMChat
 OUT="$(cd "$(dirname "$0")" && pwd)"
 CELLS=(
