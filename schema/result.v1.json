@@ -62,7 +62,9 @@
         "memoryMedianResidentMB": { "type": "number" },
         "energyJoulesPerToken": { "type": "number" },
         "gsm8kAccuracy": { "type": "number" },
-        "gsm8kN": { "type": "integer" }
+        "gsm8kN": { "type": "integer" },
+        "triviaqaAccuracy": { "type": "number" },
+        "triviaqaN": { "type": "integer" }
       }
     },
     "harnessStamp": { "type": "string", "description": "measurement-contract id (+suffixes like +litert-thinking)" },
