@@ -35,8 +35,8 @@ UDID="${1:?pass the devicectl identifier of the iPhone (from xcrun devicectl lis
 # com.iosllmbenchmark.benchmarkapp (the project's canonical id) is NOT registerable — "not
 # available", taken by another team; automatic signing cannot mint a profile for it, CLI and
 # Xcode GUI alike. Build AND drive with an override id
-# that MFN25KNUGJ can register.
-BUNDLE_ID="${YARDSTICK_BUNDLE_ID:-com.daisukemajima.llmbench}"; TEAM="${YARDSTICK_TEAM:-MFN25KNUGJ}"; DEVICE="iphone17pro"   # override both for your own Apple ID / App ID (see methodology/comprehensive-bench-runbook.md)
+# that your team can register.
+BUNDLE_ID="${YARDSTICK_BUNDLE_ID:-com.daisukemajima.llmbench}"; TEAM="${YARDSTICK_TEAM:-${DEVELOPMENT_TEAM:?set DEVELOPMENT_TEAM to your Apple team id}}"; DEVICE="iphone17pro"   # override both for your own Apple ID / App ID (see methodology/comprehensive-bench-runbook.md)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PROJ="$REPO/ios/BenchmarkApp/BenchmarkApp.xcodeproj"
 # Do NOT reuse the shared BenchmarkApp-coreai DerivedData: builds from the CoreML-arm era left

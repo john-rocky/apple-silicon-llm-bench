@@ -14,7 +14,7 @@ UDID="${1:?pass the devicectl identifier of the iPhone (from xcrun devicectl lis
 SIZE="4b"
 LITERT_REPO="litert-community/Qwen3-4B"; LITERT_FILE="qwen3_4b_mixed_int4.litertlm"
 MLX_REPO="mlx-community/Qwen3-4B-4bit"
-BUNDLE_ID="${YARDSTICK_BUNDLE_ID:-com.iosllmbenchmark.benchmarkapp}"; TEAM="${YARDSTICK_TEAM:-MFN25KNUGJ}"; DEVICE="iphone17pro"   # override both for your own Apple ID / App ID
+BUNDLE_ID="${YARDSTICK_BUNDLE_ID:-com.iosllmbenchmark.benchmarkapp}"; TEAM="${YARDSTICK_TEAM:-${DEVELOPMENT_TEAM:?set DEVELOPMENT_TEAM to your Apple team id}}"; DEVICE="iphone17pro"   # override both for your own Apple ID / App ID
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PROJ="$REPO/ios/BenchmarkApp/BenchmarkApp.xcodeproj"
 DD="$HOME/Library/Developer/Xcode/DerivedData/BenchmarkApp-coreai"

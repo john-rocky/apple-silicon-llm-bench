@@ -14,7 +14,7 @@
 # Run 1 is cold (model load) and is dropped by scripts/cactus_parity_report.py.
 #
 # Signing: this Mac has no Xcode account, so a fresh App ID cannot be registered.
-# Both apps are built under existing MFN25KNUGJ App IDs whose cached profiles already
+# Both apps are built under App IDs of your team whose cached profiles already
 # carry the memory entitlements.
 set -euo pipefail
 
@@ -52,7 +52,7 @@ cmd_install() {
     (cd "$REPO/ios/BenchmarkApp" && xcodegen generate >/dev/null)
     xcodebuild -project "$REPO/ios/BenchmarkApp/BenchmarkApp.xcodeproj" -scheme BenchmarkApp \
         -configuration Release -destination "platform=iOS,id=$ECID" -derivedDataPath "$DD" \
-        PRODUCT_BUNDLE_IDENTIFIER="$APP" DEVELOPMENT_TEAM=MFN25KNUGJ CODE_SIGN_STYLE=Automatic \
+        PRODUCT_BUNDLE_IDENTIFIER="$APP" DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:?set DEVELOPMENT_TEAM to your Apple team id}" CODE_SIGN_STYLE=Automatic \
         build 2>&1 | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
     xcrun devicectl device install app --device "$DEV" "$DD/Build/Products/Release-iphoneos/BenchmarkApp.app" \
         2>&1 | grep -E "bundleID|ERROR"

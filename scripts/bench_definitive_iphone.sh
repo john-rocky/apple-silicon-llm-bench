@@ -39,7 +39,7 @@ set -euo pipefail
 
 UDID="${1:?pass the devicectl identifier of the iPhone (from xcrun devicectl list devices) as argument 1}"
 BUNDLE_ID="${YARDSTICK_BUNDLE_ID:-com.daisukemajima.llmbench}"
-TEAM="${YARDSTICK_TEAM:-MFN25KNUGJ}"
+TEAM="${YARDSTICK_TEAM:-${DEVELOPMENT_TEAM:?set DEVELOPMENT_TEAM to your Apple team id}}"
 REPS="${REPS:-7}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PROJ="$REPO/ios/BenchmarkApp/BenchmarkApp.xcodeproj"

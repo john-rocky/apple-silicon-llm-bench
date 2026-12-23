@@ -17,7 +17,7 @@ set -euo pipefail
 UDID="${1:?pass the UDID of the iPhone as argument 1}"          # iPhone 17 Pro (iPhone18,1, arch h18p)
 ARCH="${COREAI_ARCH:-h18p}"
 BUNDLE_ID="${YARDSTICK_BUNDLE_ID:-com.iosllmbenchmark.benchmarkapp}"   # override for your own App ID
-TEAM="${YARDSTICK_TEAM:-MFN25KNUGJ}"                                # override for your own team
+TEAM="${YARDSTICK_TEAM:-${DEVELOPMENT_TEAM:?set DEVELOPMENT_TEAM to your Apple team id}}"                                # override for your own team
 DEVICE_LABEL="iphone17pro"
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
