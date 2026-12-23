@@ -1,6 +1,6 @@
 # Core AI — matched-INT4 export (decoupling compute unit from quant)
 
-> **2026-08-27 recheck (upstream asked "resolved on latest beta?"):** the SIGSEGV is gone —
+> **2026-08-27 recheck:** the SIGSEGV is gone —
 > on macOS 26A5416b / coreai-build 3600.82.1 (MetalToolchain v27.1.5237.12) with coreai-torch
 > 0.4.2 + coreai-core 1.0.0b2, three compiles of the regenerated H1-b artifact (June-era
 > checkout and apple/main f43b6da both) exit 0 in ~5 min. But the ANE pre-compile now fails
@@ -8,8 +8,7 @@
 > **GPU-only `.aimodelc` (0 ANE regions) with exit 0** — a silent fallback. Palettized control
 > same day: still 31/31 ANE regions. **The negative result below stands** (ANE + linear-INT4
 > remains unexpressible); only the failure mode changed (segfault → silent GPU fallback).
-> Reported on apple/coreai-models#55 (issuecomment-5434952602); compile logs pinned in
-> `~/code/coreai/coreai-models/exports/qwen3_0_6b_ios_int4linear/`.
+> Reported on apple/coreai-models#55 (issuecomment-5434952602).
 >
 > **Status: RESOLVED (2026-06-18) — negative result.** A matched **INT4-*linear***
 > export that runs on the ANE is **not achievable** on this toolchain: the ANE
@@ -17,8 +16,7 @@
 > weights, while the byte-for-byte-identical structure with palettized weights
 > compiles cleanly to the ANE. The entanglement is a **platform constraint**, with one
 > nuance: the *mixed* 4/8 split is a preset choice (a pure **uniform 4-bit** ANE export
-> is reachable — via palettization, not linear INT4). See **Results** below; the README
-> entanglement caveat stays.
+> is reachable — via palettization, not linear INT4). See **Results** below.
 
 ## The problem (why the Core AI rows aren't a clean engine A/B)
 
@@ -52,7 +50,7 @@ to the GPU export's quant), so that:
 
 …**or** a documented negative result that the ANE path *requires* palettised
 mixed-4/8 (with the compiler error as evidence), which establishes the entanglement
-as a platform constraint rather than a preset choice — itself a publishable finding.
+as a platform constraint rather than a preset choice.
 
 ## Hypotheses to test
 
@@ -63,38 +61,6 @@ as a platform constraint rather than a preset choice — itself a publishable fi
   pure-INT4 static export either fails to compile (`MPS→ANEC failed`, cf.
   [`methodology/coreai-engine-speed.md`](../../methodology/coreai-engine-speed.md))
   or silently falls back to GPU — in which case "ANE + INT4" is not expressible.
-
-## Experiment plan (Mac-side; no device needed until the bench step)
-
-Toolchain: `~/code/coreai/coreai-models` (Apple's `coreai.llm.export` + `xcrun
-coreai-build compile`). Pin every artifact (see the lowering instability in
-[`coreai-export-lowering.md`](../../methodology/coreai-export-lowering.md) — an
-`.aimodel` is a build artifact, not a pure function of the recipe; stamp OS + date).
-
-1. **Inspect the recipe.** Find where the static/iOS export selects mixed-4/8
-   palettisation vs the dynamic export's INT4 (registry preset is
-   `("qwen3-0.6b", …, "4bit", …)` for both — so the split happens in the
-   platform/lowering path, not the bit-width field). Identify any quant/palettise
-   override flag.
-2. **Attempt a pure-INT4 static export** (H1). Export `--platform iOS` with INT4
-   forced (no palettisation). Record the produced quant string + on-disk size.
-3. **AOT-compile for the device** and **verify the engine actually used** — do not
-   assume. `xcrun coreai-build compile … --preferred-compute neural-engine
-   --architecture h18p`; confirm it compiles for ANEC (not a silent GPU fallback)
-   and that `EngineFactory` selects `static-shape`.
-4. **If ANE rejects INT4 (H2):** capture the exact compiler error, confirm the
-   GPU-fallback behaviour, and write it up as the negative result.
-5. **Assemble the loadable bundle** (compiled `.aimodelc` + `tokenizer/` +
-   `metadata.json` with `assets.main`) ready for side-load, exactly as
-   `scripts/bench_coreai_iphone.sh::assemble` does.
-
-## Acceptance criteria
-
-- A bundle whose recorded `quantization` is **INT4** *and* whose verified engine is
-  **`static-shape` (ANE)** — or a reproduced compiler-rejection/fallback log proving
-  it can't be. Either outcome closes this doc.
-- Artifact provenance stamped (OS version, date, wheel versions, `strings main.mlirb`
-  op evidence) like the other Core AI artifacts.
 
 ## Results
 
@@ -146,8 +112,7 @@ weights, everything else held equal.
 
 `xcrun coreai-build compile … --preferred-compute neural-engine --architecture h18p` on
 the linear-INT4 static `.aimodel` terminates with **`SIGSEGV` (exit 139)** after ~5 min
-at 100% CPU, no output. Reports:
-`~/Library/Logs/DiagnosticReports/coreai-build-2026-06-18-{102619,103230}.ips`.
+at 100% CPU, no output.
 
 ```
 EXC_BAD_ACCESS (SIGSEGV) — KERN_INVALID_ADDRESS   thread: MPSGraphExecutable_queue
@@ -185,21 +150,20 @@ the dynamic GPU forward quantises the tied embedding/head to INT4. That fp16 emb
 is the bulk of the ~95 MB gap. A static ANE export is never byte-identical to the
 dynamic GPU export even at matched transformer quant.
 
-### Recommendation + deliverable
+### Best available comparison
 
 The clean GPU-vs-ANE A/B at *identical* quant scheme is unobtainable. The best available
 improvement is to swap the shipped ANE row from **mixed 4/8** to **uniform 4-bit
 palettized** (389 MB `.aimodel`): it drops the mixed-4/8 byte confound and still runs
-entirely on the ANE. A side-load bundle is assembled and ready:
+entirely on the ANE. The assembled side-load bundle:
 
 ```
-~/code/coreai/coreai-models/exports/qwen3_0_6b_ane_pure4bit/
+<coreai-models>/exports/qwen3_0_6b_ane_pure4bit/
   qwen3_0_6b_ios_pure4bit.h18p.aimodelc   (compiled; 31 ANE regions, 0 non-ANE)
   tokenizer/  +  metadata.json (assets.main → the compiled .aimodelc)
 ```
 
-Promote with `COREAI_CONFIG=Release scripts/bench_coreai_iphone.sh` (3 iso-cold
-launches). Keep the README's per-row quant + size disclosure; the linear-vs-LUT scheme
+The linear-vs-LUT scheme
 difference between the GPU and ANE rows is a documented platform constraint, not a
 preset that can be equalised.
 
@@ -213,12 +177,11 @@ preset that can be equalised.
   `strings main.mlirb`, and `…_ANE_region_*` segment presence in the `.aimodelc`.
 - Lowering instability applies (`coreai-export-lowering.md`): the GPU INT4 baseline here
   is the macOS-27β "slow" form (141 `constexpr_blockwise_shift_scale` + `ParametrizedLinear`).
-  All artifacts pinned under `exports/qwen3_0_6b_*` (git-ignored).
 
 ### Reproduction
 
 ```bash
-cd ~/code/coreai/coreai-models
+cd <coreai-models>
 # GPU dynamic INT4 (linear)
 uv run coreai.llm.export qwen3-0.6b --platform macOS --output-name qwen3_0_6b_dynamic_int4
 # ANE static, pure uniform 4-bit palettized (H1-a) — overrides the registry mixed-4/8 YAML

@@ -30,10 +30,9 @@ whose true drain is ~6–8% therefore quantizes to 5% or 10% depending on phase,
   delta), so they cannot arbitrate.
 - Consequence: **n=2 medians do not resolve a cross-arm iPhone J/tok ranking on this
   instrument.** What the data DOES establish at n=2: sustained decode rates (stable,
-  ≤4% across rounds, all nominal-gated) and the retention story built on them. Options
-  for a rankable J/tok — longer windows (1,200 s+ halves the relative step error),
-  many-cell averaging, or dropping the iPhone J/tok column in favor of "tokens per 5%
-  step" — are an audit/methodology decision, not made here.
+  ≤4% across rounds, all nominal-gated) and the retention story built on them. Longer
+  windows (1,200 s+ halves the relative step error) or many-cell averaging are options for a
+  rankable J/tok.
 - The Mac GPU-only energy column (powermetrics) is unaffected by this finding.
 
 Core AI: structurally excluded (`arm_can_energy`; KV 1024 vs maxTokens 2048, signal 9 —
@@ -55,8 +54,8 @@ see the 07-29 README).
 
 Instrument: battery-TICK-WINDOW (`energySource: battery-tick-window`, harness `-r4`) —
 J/tok measured between 5%-step level transitions, immune to start/end quantization.
-Audited probe (litert) adopted as its production cell; per-cell transition
-sequences recorded in the JSONs (below, seconds from generation start). All cells
+The litert probe run serves as its production cell; per-cell transition
+sequences are recorded in the JSONs (below, seconds from generation start). All cells
 2 complete ticks, nominal-gated (the gate deferred 4 of 6 first attempts at `serious`
 after the preceding ~20-min sustain — each re-ran nominal after a 600 s cool).
 
@@ -70,13 +69,13 @@ after the preceding ~20-min sustain — each re-ran nominal after a 600 s cool).
 | llama.cpp | 0.2596 | 4.60 | 1,291 | 274 / 900 / 1,565 | 22,880 |
 | core-ai | — | — | — | structural (`arm_can_energy`) | — |
 
-Error and rank policy (audit condition 2): tick spacing within one cell varies ~18%
+Error and rank policy: tick spacing within one cell varies ~18%
 (the gauge's steps are not equidistant), so a 2-tick cell carries ±~10%; adjacent
 ranks inside ±10% are UNRESOLVED. On that policy:
 **litert 0.147 < mlx 0.182 < { cactus-uncal 0.222 ≈ cactus-shipped 0.226 ≈ OptiQ 0.231 } < llama.cpp 0.260**
 (litert-vs-mlx 24% apart — resolved; the middle three are one unresolved cluster).
 
-Reading, for the write-up (subject to audit): on the trustworthy instrument
+Reading: on the trustworthy instrument
 **LiteRT-LM takes the iPhone energy crown back** — the retired fair-start row had the
 right ranking for the wrong reasons, and the r3 nominal rounds that inverted it were
 5%-quantization artifacts (this dir's table above). The Mac GPU-only column (MLX first)

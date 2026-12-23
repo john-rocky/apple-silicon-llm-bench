@@ -33,8 +33,7 @@ outside the package — hence a patch rather than a wrapper in our own sources.
 The patch adds an optional `maxNumTokens:` parameter and defaults it to the stock expression,
 so unpatched call sites keep upstream behaviour exactly.
 
-**This is worth raising upstream** — the Swift `benchmark()` helper cannot reproduce the
-configuration of the Gemma-4 protocol.
+The Swift `benchmark()` helper cannot reproduce the configuration of the Gemma-4 protocol.
 
 ### If you re-vendor and forget
 
@@ -45,7 +44,7 @@ default, so a stock package **fails to compile** instead of silently reverting t
 ## 0002 — `ExperimentalFlags.forceFloat32Activations`
 
 `MediaPipeRuntime` sets `ExperimentalFlags.forceFloat32Activations = true` when the app is
-launched with `--litert-fp32-act` (the diagnostic knob for the speculative-decoding leg: the
+launched with `--litert-fp32-act` (the diagnostic knob for speculative decoding: the
 iOS engine defaults to fp16 activations, the desktop CLI to fp32, and fp16 rounding of the
 drafter/verifier handoff is a candidate cause for the acceptance collapse seen on iOS).
 
@@ -56,7 +55,6 @@ be written from outside the package. The patch adds the flag (opt-in gated like 
 experimental flags, default `false`) and the one call in `Engine.init`. Unpatched call sites
 keep upstream behaviour exactly.
 
-Until 2026-09-06 this edit lived only in one working clone's `Vendored/` and was invisible to
-git; the `catalog-2026-09-04` merge added the tracked copy. The compile error without it
+The compile error without it
 (`type 'ExperimentalFlags' has no member 'forceFloat32Activations'`) is the same kind of signal
 as 0001's: a stock package fails to build rather than silently measuring fp16.

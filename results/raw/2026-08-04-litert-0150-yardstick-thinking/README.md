@@ -3,7 +3,7 @@
 **Instrument:** litert-mac-verify (xcodebuild yardstick — the exact surface of the published
 v0.13.1 86.0 row) rebuilt against the v0.15.0 GitHub release xcframework
 (CLiteRTLM_mac.zip, checksum d23cf189… verified against the tag's Package.swift and by
-local shasum). Fork bump: ~/code/swift-litert-lm `liteRTLMVersion v0.13.1 → v0.15.0`,
+local shasum). Fork bump in `john-rocky/swift-litert-lm`: `liteRTLMVersion v0.13.1 → v0.15.0`,
 official Swift wrapper re-vendored at the tag, fork-local maxNumImages patch re-applied
 (upstream 0.15 already carries visualTokenBudget + the error case). `--thinking` added to
 litert-mac-verify → `LiteRTChat(thinking:)` → `ConversationConfig(thinkingConfig:)`.

@@ -30,7 +30,7 @@ LiteRT artifact = the GPU `mixed_int4` `.litertlm` on `litert-community` (each r
 
 ## LFM2.5 and MiniCPM — now benchable via OUR own `.litertlm` conversions
 LiteRT doesn't publish Liquid/LFM2 or MiniCPM on `litert-community`, so we converted them ourselves
-(`~/code/litertlm-convert/deliverables/`), side-loaded (no HF download). Mac preview (short-chat, M4 Max,
+and side-loaded them (no HF download). Mac preview (short-chat, M4 Max,
 median n=3 where it runs):
 
 | Model | LiteRT (`.litertlm`, ours) | MLX 4-bit | GGUF |

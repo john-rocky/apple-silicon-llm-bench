@@ -1,11 +1,8 @@
 # Continuous-bench gap audit — ① one-command reproduction / ② machine-readable results
 
-2026-08-05. Context: promoting this repo from manual measurement campaigns to a standing
-benchmark a team can adopt as infrastructure (the direction:
-continuous, automated competitive benchmarking — LiteRT-LM / llama.cpp / Core AI / MLX /
-Cactus × Android / iOS / macOS). This audit covers conditions ① and ② of six
-(③ release regression tracking, ④ gate codification, ⑤ Android, ⑥ leaderboard output
-depend on these two).
+2026-08-05. This audit checks two things that continuous, automated competitive benchmarking
+(LiteRT-LM / llama.cpp / Core AI / MLX / Cactus × Android / iOS / macOS) depends on: ① one-command
+reproduction and ② machine-readable results.
 
 ## ① One-command reproduction — verdict: NOT met (4 blocking gaps; pins are the strong part)
 
@@ -19,17 +16,16 @@ Already in place (credit where due):
 
 Blocking gaps:
 1. **The quality axis lives outside the repo.** `parity_gsm8k.py` shells out to four
-   user-local checkouts: `~/code/litert-mac-verify/.build/release/litert-mac-verify`
-   (line 50), `~/code/coreai/coreai-models/.build/release/llm-runner` (line 173),
-   `~/code/litertlm-convert/src_models/...` bf16 weights (line 190), `~/code/cactus`
+   other checkouts: `<work>/litert-mac-verify/.build/release/litert-mac-verify`
+   (line 50), `<work>/coreai-models/.build/release/llm-runner` (line 173),
+   `<work>/src_models/...` bf16 weights (line 190), `<work>/cactus`
    (line 240). A clean clone cannot reproduce ANY GSM8K number — including the
    published 86.0 row and the 8/4 thinking pair (89.0/92.0). The Mac instrument
    (litert-mac-verify + the swift-litert-lm fork it builds against) must be vendored,
    submoduled, or published.
    **→ LiteRT yardstick part FIXED 2026-08-05**: litert-mac-verify vendored at
    `tools/litert-mac-verify/`, its engine dependency pinned by exact revision to the
-   now-published fork state (`john-rocky/swift-litert-lm@e4e48d9d`, tag
-   `yardstick-2026-08-04` — the previously-uncommitted v0.15.0 + ThinkingConfig
+   now-published fork state (`john-rocky/swift-litert-lm@e4e48d9d` — the v0.15.0 + ThinkingConfig
    instrument), `VERIFY` made repo-relative (`LITERT_MAC_VERIFY` to override), and
    `--thinking` threaded through `run_litertlm` (the capture-time modification the
    raw README describes had never landed in the script). Clean-clone verified.
@@ -39,9 +35,7 @@ Blocking gaps:
    used for published numbers (`.venv-litert015` = litert-lm-api 0.15.0, the 0.14
    contrast venv) are ad-hoc and undocumented in-tree.
    **→ FIXED 2026-08-05**: observed `pip freeze` snapshots committed at
-   `tools/python-envs/` for all three venvs behind published rows (`.venv-litert015`,
-   `~/venvs/lt0150run`, `~/venvs/lt092run` — the last turned out to be the 0.14
-   contrast AND the litert-torch-0.9.1 conversion env in one), each registered in
+   `tools/python-envs/` for all three environments behind published rows, each registered in
    `environment.lock.json → python_instruments` with python version + spec path;
    recreate commands in the README there.
 3. **User-specific absolute paths in drivers**: HF-cache snapshot paths hardcoded
@@ -50,7 +44,7 @@ Blocking gaps:
    **→ PARTIALLY FIXED 2026-08-05** (the two named drivers): HF-cache path honors
    `HF_HOME` with `LITERTLM_BUNDLE` override, venv CLIs overridable
    (`LITERT_CLI_014/015`), and the speed driver's OUT no longer points at the
-   historical `~/code/apple-silicon-llm-bench` clone — it defaults to a date-stamped
+   other folder — it defaults to a date-stamped
    dir in THIS repo (published campaign dirs can't be clobbered by a re-run).
    **→ iPhone drivers FIXED 2026-08-11** (the three `reproduce`-registered ones):
    `BENCH_UDID` env (or arg 1) with an existence check against `devicectl list`,
@@ -67,8 +61,8 @@ Blocking gaps:
 5. (Known, documented) Core AI needs the unpublished `COREAI_STATIC_INPUTS` engine patch —
    that arm cannot be independently reproduced at all today.
 6. **No top-level entrypoint.** 20+ campaign scripts; mapping "published table → command"
-   requires reading campaign READMEs. The report's "one driver script per platform"
-   claim is only loosely true.
+   requires reading campaign READMEs. The claim of "one driver script per platform"
+   is only loosely true.
 
 ## ② Machine-readable results — verdict: half met (per-run records are strong; there is no accumulation layer)
 
@@ -90,7 +84,7 @@ Blocking gaps:
 2. **Engine version is not recorded in results.** Device JSON records the runtime *name*
    and the harness contract (`harnessStamp`) but not the engine build (tag/commit/
    checksum) that produced the row. The v0.13.1→v0.15.0 re-measure had to reconstruct
-   build identity from prose. This structurally blocks ③ (regression tracking).
+   build identity from prose. This structurally blocks regression tracking.
    **→ FIXED 2026-08-05** for rows from new builds — see fix 5 below. Pre-stamp rows
    stay `nil` (honest absence; never backfilled by guessing).
 3. **No accumulation layer.** `results/summary/` exists and is EMPTY. RESULTS.md is
@@ -100,17 +94,17 @@ Blocking gaps:
    `results/summary/{quality,device-runs}.csv`; regression diffing runs over it.
 4. **Charts hardcode their numbers.** `generate_charts.py` (ROWS + GSM8K constants),
    `x_hero_e2b_iphone_chart.py`, `chart_deepcontext_e2b_iphone.py`, the Mac chart —
-   all carry literals. Chart↔data consistency is manual discipline; the 8/4 session
-   proved it works and that it costs hours per update.
+   all carry literals. Chart↔data consistency is manual discipline; the 8/4 update
+   showed it works and that it costs hours per update.
    **→ PARTIALLY FIXED 2026-08-11** (the living README charts): `generate_charts.py`
    no longer transcribes — GSM8K bars read `results/quality/gsm8k_<tag>.json` and the
    iPhone J/tok panel reads the battery-1pct energy runs (all 17 swapped literals
    verified equal to their sources first; the only PNG diff is float-precision bar
-   length). Still literal: `chart_deepcontext()`'s memory/decode rows (per-sitting
-   curation, needs the campaign audit tables to look up honestly) and the X-card
+   length). Still literal: `chart_deepcontext()`'s memory/decode rows (curated
+   per capture, needs the campaign audit tables to look up honestly) and the X-card
    scripts — those are frozen renderings of PUBLISHED posts; naive re-derivation
    gives different numbers (e.g. pooled median 61.1 vs the audited 62.1), so they
-   stay fixed and each new outward campaign re-derives per the raw-audit rule.
+   stay fixed and each new campaign re-derives them from the raw records.
 5. **Filename-as-metadata.** `runtime_model_task_timestamp.json` naming varies across
    campaigns; any join is a regex.
 
@@ -121,7 +115,7 @@ Blocking gaps:
    Generated by bootstrap, committed per capture.
 2. **Vendor the quality instrument**: bring litert-mac-verify + the swift-litert-lm fork
    into the repo (submodule or `tools/` subtree), make `parity_gsm8k.py` paths
-   repo-relative. (Core AI stays best-effort until the engine patch can be published.)
+   repo-relative. (Core AI stays best-effort.)
 3. **Schema v1**: `schema/result.v1.json`; add `schemaVersion`, `engineVersion`,
    `engineArtifact` to the app's BenchmarkResult and to quality reports; one migration
    script normalizes the 32 quality files + campaign JSONs into
@@ -133,8 +127,7 @@ Blocking gaps:
    iphone litert-0150 / iphone litert-resident-ab), each with prerequisite checks and
    the pinned command list; `--run` executes (yardstick) or forwards to the protocol
    script (staged captures). Known gaps are surfaced in the entries themselves —
-   e.g. litert-015-speed still hardcodes `~/venvs/lt{092,0150}run` and an OUT dir
-   under the historical `~/code/apple-silicon-llm-bench` clone (gaps ①-2/①-3).
+   e.g. litert-015-speed still hardcodes its two environments and an OUT dir outside this repo (gaps ①-2/①-3).
 5. **Engine version at runtime**: stamp the vendored tag into the app at build time
    (Info.plist → result JSON) so every future row carries its engine identity.
    **→ LANDED 2026-08-05**: `ios/BenchmarkApp/scripts/stamp_engine_pins.sh` (a build
@@ -170,9 +163,9 @@ Blocking gaps:
    passes codesign and installs cleanly.
 
 Items 1+3 are pure additions (no re-measurement); 2 is a repo-surgery task; 4–5 are
-small. ③ (regression automation) becomes a loop over `reproduce` + schema diffing once
+small. Regression automation becomes a loop over `reproduce` + schema diffing once
 these land.
-**→ ③ LANDED 2026-08-11**: `scripts/regression_diff.py` diffs two capture sets over
+**→ Regression tracking LANDED 2026-08-11**: `scripts/regression_diff.py` diffs two capture sets over
 the accumulation layer with the fairness rules as code — quality pairs join on tag
 (rule-3 budget/mode mismatches are NOT-COMPARABLE, never scored), device cells join
 on (device, runtime, model_id, task, cold/warm) with rule-4 spread gating and

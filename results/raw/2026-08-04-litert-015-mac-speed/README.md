@@ -1,10 +1,9 @@
 # 2026-08-04 LiteRT-LM 0.14.0 vs 0.15.0 Mac GPU speed delta (Gemma-4-E2B)
 
-**Instrument:** pip CLI `litert-lm benchmark` from both venvs (`~/venvs/lt092run` = 0.14.0,
-`~/venvs/lt0150run` = 0.15.0) — the only instrument that runs both sides: v0.15.0 has no
+**Instrument:** pip CLI `litert-lm benchmark` in both versions (0.14.0 and 0.15.0) — the only instrument that runs both sides: v0.15.0 has no
 GitHub release assets (no CLiteRTLM xcframework), so the xcodebuild yardstick cannot load it.
 This is a **version-delta capture, not a table re-capture** — absolute numbers here are
-CLI-instrument numbers and must not be pasted over the xcodebuild table cells.
+CLI-instrument numbers and are not interchangeable with the xcodebuild table cells.
 
 **Protocol mapping of the 2026-07-28 Mac capture:** official bundle
 `litert-community/gemma-4-E2B-it-litert-lm` @ `9262660` unchanged · GPU backend ·
@@ -12,7 +11,7 @@ CLI-instrument numbers and must not be pasted over the xcodebuild table cells.
 **n=8 launches per cell** · 0.14/0.15 interleaved ABAB per round (thermal-drift
 cancellation) · 15 s cooldown + `pmset -g therm` nominal gate between launches · strictly
 serial, quiet machine. Thread conditions identical across versions (the "4 CPU threads"
-commit 7568c3011 is ASR-only and not in 0.15.0 — verified in the 0.15 verification session).
+commit 7568c3011 is ASR-only and not in 0.15.0).
 
 Runner: `scripts/bench_litert_015_mac_speed.sh` · raw: `run_*.log` (48) + `summary.csv`.
 
@@ -33,7 +32,7 @@ Notes:
   instruments agree at the protocol band, which supports quoting the delta.
 - The 8/4 quick A/B's "0.14 p256 unstable (475→2290)" did **not** reproduce under n=8
   (0.14 p256 spread 3.7%); treat that as a cold/contended first-run artifact.
-- Energy re-verification trigger ("only if speed moved a lot") **not met**:
+- Energy was not re-measured:
   decode +3% and no change at the energy protocol's sustained-decode operating point.
 - Cross-check with the same-day released-artifact quality pair (thinking axis):
   OFF 89.0 / ON 92.0 GSM8K n=100 on litert-lm-api 0.15.0 GPU (Python API instrument),

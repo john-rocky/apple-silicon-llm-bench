@@ -26,12 +26,12 @@ nothing runs by itself. Phases are idempotent. Find the UDID with `xcrun devicec
 ¹ The SwiftPM CLI ships MLX + LiteRT-LM only. llama.cpp / CoreML on Mac use the **xcodebuild**
 target — but it currently can't co-build with LiteRT-macOS (an `executorch`×`CLiteRTLM_mac`
 `module.modulemap` collision). To get Mac llama/coreml, build the xcodebuild `yardstick` target
-*without* the LiteRT-macOS dep, or resolve the collision first. (TODO, P2.)
+*without* the LiteRT-macOS dep, or resolve the collision first.
 ² Qwen3-8B (~4.5 GB) may exceed iOS's per-app memory ceiling and get jetsam-killed — that result
 is itself recorded (fairness rule 4), same as the gemma-3n CoreML case.
-³ Converted by us (`~/code/litertlm-convert/deliverables/`) since LiteRT publishes
+³ Converted by us since LiteRT publishes
 neither on `litert-community`. `prefetch` side-loads them (no HF). Mac preview: MiniCPM5-1B litert runs
-(239 tok/s); LFM2.5-350M litert loads-but-fails-to-invoke on 0.13.1 — the iPhone run retests it.
+(239 tok/s); LFM2.5-350M litert loads-but-fails-to-invoke on 0.13.1.
 
 ## Known, expected outcomes (not bugs in the harness — record them, rule 4)
 - **litert energy/sustained hangs** on 0.13.x (`DEADLINE_EXCEEDED` in `callback_thread_pool`). The
@@ -43,7 +43,7 @@ neither on `litert-community`. `prefetch` side-loads them (no HF). Mac preview: 
 ```bash
 UDID=<udid>                                   # from: xcrun devicectl list devices
 
-# Mac side (do when the Mac is free — it shares GPU with other work):
+# Mac side (run with no other GPU work on the Mac):
 ./scripts/full_matrix.sh build                # SwiftPM yardstick CLI (Release)
 ./scripts/full_matrix.sh mac                  # litert+mlx × all models × {short-chat,long-context,sustained}
 
@@ -83,5 +83,5 @@ Add a line to the `QWEN_*` / `GEMMA` arrays at the top of `full_matrix.sh`
 (Mac) / ⌘R (iPhone). The full verified comparator set (litert/mlx/gguf per model + device fit) is in
 [`MODEL_MATRIX.md`](MODEL_MATRIX.md); availability/conversion notes in
 [`MODEL_AVAILABILITY.md`](MODEL_AVAILABILITY.md). Qwen3-14B and Gemma-12B are Mac-tier only
-(phones jetsam) and already wired as `MAC_BIG`. Quality-parity and a long-context *sweep* (multiple lengths) are still TODO
+(phones jetsam) and already wired as `MAC_BIG`. Quality-parity and a long-context *sweep* (multiple lengths) are not wired in yet
 (both need a Swift change + the one ⌘R).

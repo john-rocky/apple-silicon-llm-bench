@@ -152,7 +152,7 @@ Two things the dump corrects in the 07-07 text:
   counts do not grow") happened to describe steady state without having seen it.
 - **The steady-state weight GEMVs are 5 kernel sources** (3 of them shared between the Qwen3-4B
   and the DeepSeek int4 builds), one dispatch per matrix per token. Their source hashes are in the
-  records (that is what the ablation keys on); the sources are the vendor's and stay offline.
+  records (that is what the ablation keys on).
 
 ## The fix-direction experiment: a baseline that matches the engine, one change at a time
 
@@ -194,10 +194,10 @@ directions, not as numbers. No DRAM counters were available; every GB/s here is 
 
 ```bash
 # runtime: pip wheels (no GitHub release for 0.17.0)
-uv venv ~/venvs/lt0170run --python 3.14 && uv pip install --python ~/venvs/lt0170run/bin/python litert-lm==0.17.0
+uv venv <venv> --python 3.14 && uv pip install --python <venv>/bin/python litert-lm==0.17.0
 # one cell, traced: PID + DECODE_START markers let profile_cell.sh attach xctrace mid-decode
 scripts/metal-profile/profile_cell.sh litert_qwen3_4b_int4 out/ traces/ 3 6 -- \
-  ~/venvs/lt0170run/bin/python scripts/metal-profile/litert_decode_driver.py qwen3_4b_mixed_int4.litertlm \
+  <venv>/bin/python scripts/metal-profile/litert_decode_driver.py qwen3_4b_mixed_int4.litertlm \
   --prompt "<essay prompt>" --backend gpu --max-num-tokens 1536 --max-output-tokens 1200 --out out/cell.json
 python3 scripts/metal-profile/analyze_cell.py traces/litert_qwen3_4b_int4.gpu.xml <tok_per_s> 2.263
 python3 scripts/metal-profile/gap_structure.py traces/litert_qwen3_4b_int4.gpu.xml <tok_per_s>
@@ -205,12 +205,11 @@ python3 scripts/metal-profile/gap_structure.py traces/litert_qwen3_4b_int4.gpu.x
 scripts/metal-profile/litertlm_weight_bytes.py model.litertlm
 clang -fobjc-arc -dynamiclib -framework Metal -framework Foundation scripts/metal-profile/mtl_dump.m -o libmtl_dump.dylib
 MTL_DUMP_DIR=dump MTL_DUMP_SKIP_AFTER=1750 MTL_DUMP_SKIP_HASHES=<hashes> DYLD_INSERT_LIBRARIES=$PWD/libmtl_dump.dylib \
-  ~/venvs/lt0170run/bin/python scripts/metal-profile/litert_decode_driver.py ... --max-output-tokens 300
+  <venv>/bin/python scripts/metal-profile/litert_decode_driver.py ... --max-output-tokens 300
 cd experiments/int4-dequant-fusion && swiftc -O gemv_variants.swift -o gemv_variants && ./gemv_variants 20
 ```
 
 Method and tooling traps (first-token-only dumps, short-run tok/s, the fp16-intermediate
 microbenchmark that measures the wrong path): [`methodology/metal-profiling.md`](../methodology/metal-profiling.md).
-`.trace` bundles, XML exports, dispatch-geometry summaries and the extracted vendor shader
-sources are kept offline; the results directory holds the run records, trace analyses, kernel
-hashes and the ablation table.
+The results directory holds the run records, trace analyses, kernel hashes and the ablation
+table.

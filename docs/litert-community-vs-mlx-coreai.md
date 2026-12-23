@@ -25,8 +25,8 @@ stream, LiteRT-LM via `litert-mac-verify --max-tokens 512 --backend gpu`. **Prot
 
 Decode is **iso** across runtimes (same generated-token count + greedy per platform; same int4 weight size unless
 noted) → the decode tok/s comparison is apples-to-apples. **The Mac *prefill* prompt is not yet iso** (Core AI uses
-a 512-token prompt, MLX/LiteRT short) → it affects **prefill tok/s only** (directional-only, see below), not decode,
-and is being standardized to one shared prompt. The iPhone table is fully iso.
+a 512-token prompt, MLX/LiteRT short) → it affects **prefill tok/s only** (directional-only, see below), not decode.
+The iPhone table is fully iso.
 
 > **Cold vs warm (2026-07-13 update, [fairness-rules §2](../methodology/fairness-rules.md)).** The iPhone
 > numbers in this report are **cold** (fresh process, first generation) — NOT comparable with vendor model
@@ -67,13 +67,12 @@ and is being standardized to one shared prompt. The iPhone table is fully iso.
 | Ministral-3-3B | int4 | **186.0** | **189.0** | **92.8** |
 
 § VibeThinker MLX decodes ~1.8× slower than the other 1.5B Qwen-family models (176 vs ~320) despite the same
-param count — likely a wider intermediate/vocab in its config; flagged for a re-check.
+param count — likely a wider intermediate/vocab in its config.
 
 ‡ Gemma3-1B LiteRT = **self-converted** (google/gemma-3-1b-it → int4 BOCTAV4 via official `litert_torch`; the
 litert-community mirror is HF-gated). At 1B + gemma-tuned LiteRT kernels it decodes **185.7** — *faster* than the
 larger generic int4 builds (OLMo-2-1B 140, Qwen3-1.7B 116, Llama-3.2-3B 94), a direct illustration of the
-"Gemma gets first-class LiteRT kernel treatment, the generic third-party path doesn't" thesis from
-`litert-speed-findings.md`. The MLX gap is correspondingly smaller here (345 / 186 = 1.86×).
+"Gemma gets first-class LiteRT kernel treatment, the generic third-party path doesn't" thesis. The MLX gap is correspondingly smaller here (345 / 186 = 1.86×).
 
 `*` int8 = the only quant litert-community publishes for that model; not iso-bit vs the int4 MLX/Core AI cells.
 `†` Gemma3-1B Core AI via a local text-only-config fix to `coreai-models/export/pipeline.py` (the gemma3 wrapper
@@ -109,9 +108,10 @@ sliding/full attention not expressible on the single-mask / single-RoPE iOS pipe
    reasoning model like R1 hardest), so we **disclose the quant rather than prescribe int4**: part of their gap
    vs MLX/Core AI is the published quant, not the runtime.
 3. **Core AI's prefill is in a different class** (3.6–4.2 k tok/s vs LiteRT's ~0.2–0.7 k) — matches Falcon3.
-4. **Root cause is unchanged from `litert-speed-findings.md`:** LiteRT-LM runs int4×int8 **INTEGER** matmul over
+4. **Root cause:** LiteRT-LM runs int4×int8 **INTEGER** matmul over
    the **WebGPU(Dawn)→Metal** delegate; MLX/Core AI dequantize int4→fp16 and run **native-Metal fp16 GEMM**,
-   which Apple GPUs do extremely fast. The decode gap is kernel/delegate efficiency, not bit-width.
+   which Apple GPUs do extremely fast. The decode gap is kernel/delegate efficiency, not bit-width. Weight-only int4 + FLOAT compute (int4→fp16 dequant + fp16 GEMM),
+   the MLX/Core AI compute model, converts today but hangs in the WebGPU delegate.
 5. **Core AI arch coverage was the practical limiter — the 2026-06-25 export pass closed most of it, validating the
    "just needs a per-arch class" thesis.** qwen2/qwen3/mistral wrappers cleanly cover DeepSeek-R1 (319.5), TinySwallow
    (324.1), VibeThinker (322.7), Qwen3-1.7B (239.1); Gemma3-1B needed only a text-only-config fix to the existing gemma3
@@ -203,7 +203,7 @@ findings): **Phi-4-mini partial rotary** (`partial_rotary_factor` 0.75) crashes 
 range` — the same root cause as the Mac `llm-benchmark` `RoPE freqs [48] ≠ half_embed [64]` failure; the standard pipeline
 assumes full rotary. **Gemma3-1B ANE** can't express alternating sliding/full attention + dual local/global RoPE on the
 single-mask/single-RoPE iOS pipeline (GPU is fine — 103.6). **Ministral-3-3B ANE** needs the multimodal-FP8
-`Mistral3ForConditionalGeneration` loader (GPU ships via the macOS-shim path — 17.6). (Earlier-session note: the VibeThinker
+`Mistral3ForConditionalGeneration` loader (GPU ships via the macOS-shim path — 17.6). (The VibeThinker
 ANE bundle was re-assembled and measured at **71.5 tok/s**; `ministral3`/OLMo-2/VibeThinker have no mlx-community iPhone repo.)
 
 **iPhone 3B int4 loads fine on LiteRT-LM — the earlier failures were a *harness* misconfiguration (missing memory
@@ -288,8 +288,8 @@ the static structure declares all 15 `extend_*` shape buckets, so the engine res
 missing artifact → `EngineFactory` POSIX Code 2 `No such file`. This is an **artifact absence**, not a metadata or
 loader issue — verified: re-compiling with `--expect-frequent-reshapes` is byte-identical, and the low-level
 `PreparedModel` runner (which runs other GPU bundles) only rescues *dynamic* single-`main` graphs, a different
-structure. A genuinely fixed-shape GPU export (the `qwen2_bucketed` host-cache port) is real but low-ROI and
-Mac-unverifiable, so it is dropped.
+structure. A genuinely fixed-shape GPU export (the `qwen2_bucketed` host-cache port) is possible but was
+not done.
 
 Instead the engine-vs-cold question is answered directly by **re-running the existing dynamic-GPU bundle warm** (2nd
 run, same shape — no new bundle needed). DeepSeek-R1-1.5B, iPhone, one session, run 1 cold → runs 2–4 warm:
@@ -303,7 +303,7 @@ run, same shape — no new bundle needed). DeepSeek-R1-1.5B, iPhone, one session
 flat, as a static-AOT control should be). So **warm-GPU does not approach the ANE — the ~10% ANE>GPU decode delta is
 steady-state, not a cold artifact.** Combined with the sign-flip (DeepSeek ANE>GPU, but Qwen3-1.7B / VibeThinker
 GPU>ANE), that small steady-state delta is best read as the **static-vs-dynamic export shape** (model-specific), **not**
-a stable engine ranking. An earlier fixed-shape GPU artifact settles the direction outright (coreai-side, qwen3-0.6b,
+a stable engine ranking. An earlier fixed-shape GPU artifact settles the direction outright (qwen3-0.6b,
 iPhone, iOS 26): **static-GPU 115 > ANE 69.6 > dynamic-GPU 57** — given the ANE's fixed shape, the GPU actually *beats*
 the ANE. (The current h18p/27β static-GPU rebuild is un-runnable, but this earlier artifact already settles the
 direction.) The defensible headline is unchanged: throughput is **ANE ≈ GPU**; ANE's consistent, real win is **energy +
@@ -479,24 +479,9 @@ broader coverage.** Allow custom code and **Core AI's ceiling is far higher**: w
 audio (whisper / wav2vec2 / clap), T5 on-device — 20+ families in the `coreai-models` zoo. LiteRT-LM can't match
 that today: the newest archs (MoE / MLA / SSM) **drop to CPU even after they convert**, and its **GPU kernel layer
 is closed** (ML Drift is prebuilt; no external kernel-registration path). So LiteRT-LM's real edge is
-**zero-friction dense conversion + portability / cross-hardware reach**, *not* raw breadth — and the high-leverage
-asks are to **raise the ceiling: (a) converter fixes for the new archs, (b) open the GPU kernel layer so
-contributors can extend it the way they extend Core AI** — alongside closing the dense-path Apple-GPU speed gap
-(below). (Of the 10 here — all dense — LiteRT converts 10/10 with **zero per-model code**; Core AI needs a hand-written
+**zero-friction dense conversion + portability / cross-hardware reach**, *not* raw breadth. (Of the 10 here — all dense — LiteRT converts 10/10 with **zero per-model code**; Core AI needs a hand-written
 class per arch but, once written, also runs **9/10** on Mac. The *ease-for-dense* point is the **marginal cost of a new
 architecture** — zero for LiteRT vs a class for Core AI — not a permanent coverage ceiling, as the 2026-06-25 pass showed.)
-
-## Recommendations for LiteRT-LM (impact-ordered)
-1. **Make weight-only int4 + FLOAT compute (int4→fp16 dequant + fp16 GEMM) actually execute** — today it
-   converts but hangs in the WebGPU delegate (`deliverables/litert-float-gpu-hang/`). This is the MLX/Core AI
-   compute model and the single highest-impact route to Apple-GPU decode parity.
-2. **Native Metal delegate** for Apple (vs WebGPU/Dawn→Metal) to drop the abstraction layer.
-3. **Raise the ceiling so contributors can extend LiteRT-LM the way they extend Core AI** — (a) fix the converter
-   for the newest archs (MoE / MLA / SSM — today they drop to CPU even after converting) and (b) **open the GPU
-   kernel layer** (ML Drift is prebuilt with no external kernel-registration path). This is what currently caps
-   LiteRT-LM's on-device model set below Core AI's, despite the easier dense converter.
-4. **Lean into LiteRT's real edge** — cross-hardware reach (Qualcomm/NPU on Android) and one portable bundle.
-   On Apple GPU, MLX/Core AI are the native floor; parity (not beating) is the realistic target.
 
 ## Methodology / repro
 **Open harness — reproduce it yourself: https://github.com/john-rocky/apple-silicon-llm-bench** (neutral, one

@@ -65,8 +65,7 @@ step they are invisible to both audit scripts).
 
 **Thermal is null on these rows on purpose** — `runNativeBenchmark` starts no `ThermalSampler`.
 `analyze_comparability.py` therefore excludes them from its nominal-gated speed table, which is
-correct: we cannot attest a regime that was never recorded. *Follow-up for the app: give the
-native path the same thermal/energy sampling `BenchmarkRunner` has.*
+correct: we cannot attest a regime that was never recorded.
 
 Cell 1 of the block runs low on speed (prefill −26%, decode −9% vs the rest) while its memory
 is identical (661 vs 663 MB). A clock/thermal ramp, not a configuration difference — it is
@@ -92,10 +91,10 @@ all four runs of every launch.
 The low end of each speed range is cell 1 of the block; its memory is identical to the rest
 (661 vs 663 MB), so it is a clock ramp, not a different configuration.
 
-**This settles the 92 MB question.** The published cell was the post-teardown sample; ours  <!-- external: published cell + correction sheet estimate -->
+The published cell was the post-teardown sample; ours  <!-- external: published cell -->
 reads 102 MB on the same basis, n=7, against an in-run median of 663 MB — a 6.5x gap between
-two numbers produced by the same run. The correction sheet's estimate ("archived logs read
-96–107 MB") lands exactly on it.  <!-- external: correction sheet, archived harness logs -->
+two numbers produced by the same run. Archived harness logs read
+96–107 MB, which agrees.  <!-- external: archived harness logs -->
 
 ### One launch had to be discarded — the session's thermal limit, and how it was recovered
 
@@ -109,7 +108,7 @@ reason is worth keeping:
 | 3 | nominal | **fair** | **47.41** |
 | 4 | **fair** | fair | 37.06 |
 
-In rounds 1–3, run 3 always stayed `nominal` (54.4–56.3). Here it throttled — after ~2 hours
+In launches 1–3, run 3 always stayed `nominal` (54.4–56.3). Here it throttled — after ~2 hours
 of continuous benchmarking the device no longer recovers inside a 180 s cooldown. That is
 **session-level** heat, not the within-launch tail the positional rule corrects for, and the
 positional rule cannot catch it: run 3 is inside the keep-window.
@@ -120,7 +119,7 @@ asymmetry the positional rule exists to remove. Half a degraded round is worse t
 
 That launch is excluded. The session then recovered: the device was cooled for 900 s (not the
 usual 300) and the cooldown between launches raised from 180 s to 300 s, after which LiteRT-LM
-run 3 read 55.3–56.3 again — back in line with rounds 1–3. **The final depth column is n=12
+run 3 read 55.3–56.3 again — back in line with launches 1–3. **The final depth column is n=12
 (LiteRT-LM), n=10 (llama.cpp), n=4 (MLX)**, all from launches whose runs stayed nominal.
 
 The lesson is a driver setting, not a discarded number: 180 s between launches is enough for
@@ -139,8 +138,7 @@ a mid-session cool-off.
 Engine and wall-clock agree to ~1% on every arm — the `-r2` fix working. Before it, the same
 LiteRT cell read 55.2 engine / 15.8 wall.
 
-**The ranking inverts between the two memory columns** — the substance of correction sheet
-item 3. By charged footprint: llama.cpp 239 < LiteRT-LM 732 < MLX 3,368. By residency the
+**The ranking inverts between the two memory columns.** By charged footprint: llama.cpp 239 < LiteRT-LM 732 < MLX 3,368. By residency the
 order reverses, because llama.cpp's GGUF is mapped rather than wired. **LiteRT-LM is the only
 arm under a gigabyte on both**, reproduced here at a matched context budget, which the
 published version was not.
@@ -164,7 +162,7 @@ This is the only column Core AI can appear in at all (see the 1024 cap below). I
 swings 686→873 MB *within a single launch* while every other arm holds its footprint to ~1%,
 so it is reported without a rankable median.
 
-Cold (run 1) vs warm (runs 2–3), the side-by-side that was promised and never delivered:
+Cold (run 1) vs warm (runs 2–3):
 LiteRT-LM 57.97 → 59.36 and llama.cpp 37.52 → 39.08 <!-- derived: run1 vs runs2-3 medians -->.
 The gap is far smaller than the 0.76–0.85 warm/cold ratios measured on Qwen3 0.6B/1.7B/4B
 <!-- external: earlier campaign, RESULTS.md -->, because `cold` here means "first run of this
@@ -172,19 +170,12 @@ process", not "cold caches": the ML Drift kernel cache survives in the app's `tm
 launches *and across app updates*. **`coldRun: true` is not evidence of a cold cache**, and a
 table that leans on the cold/warm distinction has to say which it means.
 
-This is the warm side-by-side that was promised and never delivered. The gap is far smaller
-than the 0.76–0.85 warm/cold ratios measured on Qwen3 0.6B/1.7B/4B — because `cold` here means
-"first run of this process", not "cold caches": the ML Drift kernel cache survives in the app's
-`tmp/` across launches *and across app updates*. **`coldRun: true` is not evidence of a cold
-cache**, and a table that leans on the cold/warm distinction has to say which it means.
-
 LiteRT-LM's short-chat → depth footprint increment is **+237 MB** (497 → 733). The published
 cell's 92 MB was labelled as an increment; it is not one, and it is not the total either.  <!-- external: published iPhone table legend -->
 
 ## A forced context is a ceiling, not an occupancy
 
-An earlier plan treated `--context-tokens 2048` as the thing that would make our memory figure
-comparable with a "2048-context" number. It is not. Three cells, all at a forced ctx 2048:
+Three cells, all at a forced ctx 2048:
 
 | | footprint | prompt tokens |
 |---|---|---|
@@ -201,11 +192,6 @@ pin a footprint; two cells with that label can differ by a third.
 `--context-tokens` is still required — it is in the protocol, it is what makes LiteRT-LM
 and llama.cpp comparable *to each other*, and without it llama.cpp silently ran at 4096. It just
 does not do the job of fixing memory at a context.
-
-**The model card's 1,450 MB is not a target**, so
-the distance from it is not evidence about our measurement. `analyze_comparability.py` still
-prints a CARD RECONCILIATION block against it; that block should be updated or removed rather
-than read.
 
 ## Core AI cannot meet the protocol context on iOS — and the reason is upstream
 

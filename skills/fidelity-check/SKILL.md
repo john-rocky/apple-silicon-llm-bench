@@ -29,7 +29,7 @@ and the file's sha256. It does not say why; root cause belongs to the thread, no
 |---|---|---|
 | `BUNDLE` | path of the `.litertlm` to test (must load on LiteRT-LM v0.18.0; prefill and decode signatures; context ≥ 8192 or the `long` prompts do not fit) | `~/models/x/gemma-4-E2B-it-ropecomposite.litertlm` |
 | `LABEL` | `<model>-<file>`: a model token and a file token, one dash between them, no other dash or underscore (count.py splits on the first dash) | `E2B-ropecomposite` |
-| `W` | a work dir of your own (runner source + build, the bundle symlink, raw, logs, a Python venv); ≥ 3 GB free. It may already hold the caller's harness files (a prompt, a run log); leave them alone | `~/models/litertlm/fidelity-check-x` |
+| `W` | a work dir of your own (runner source + build, the bundle symlink, raw, logs, a Python venv); ≥ 3 GB free. | `~/models/litertlm/fidelity-check-x` |
 | `SETS` | case sets to run, smoke first | `long3` then `long` (add `short baseline cross4096` when the question is wider than 2048) |
 | `ARMS` | `<cases>:<backend>:<act>` triples | `long:gpu:fp16 long:gpu:fp32 long:cpu:fp32` |
 | `REF` (optional) | another run's raw dir in the same naming, for the prompt-token and text comparison | `results/fidelity/claims-gemma4-v0.18.0-mac-rope/raw` (the public Gemma 4 files on the same runner) |
@@ -42,11 +42,8 @@ and the file's sha256. It does not say why; root cause belongs to the thread, no
   `litert-lm-builder` and `flatbuffers`. Do not hunt for one: make it inside the work dir,
   `/opt/homebrew/bin/python3.12 -m venv "$W/venv" && "$W/venv/bin/pip" install ai-edge-litert==2.3.0 litert-lm-builder==0.18.0 flatbuffers`
   (about a minute; python3.13 / 3.14 work as well — the wheels exist), and run the probe with `"$W/venv/bin/python" -I`.
-- The Mac measurement window. If the author's window tool (`quiet_hold.py`) is at its usual place on this machine, the
-  scripts use it: `run_arms.sh` takes one window per call and `fetch_runner.sh` builds through
-  `quiet_wait.py`. Keep one `run_arms.sh` call at ≤ 15 minutes of work (GPU arms take ~1 min per 25 cases
-  for a 2B model, cpu arms a few minutes). Never run anything heavy of your own outside your window.
-  Without those tools, make sure no other benchmark or export runs on the machine during the arms.
+- A quiet machine: no other benchmark or export running during the arms. Keep one `run_arms.sh` call at
+  ≤ 15 minutes of work (GPU arms take ~1 min per 25 cases for a 2B model, cpu arms a few minutes).
 - Disk: the runner writes a weight / program cache next to the bundle (`W/models/cache/`, up to the bundle's size).
 
 ## 3. Procedure
@@ -75,14 +72,14 @@ Work from the repo root; `S` = `skills/fidelity-check/scripts`.
 4. **Arms.** One call per group of ≤ 15 minutes, e.g.
    `S/run_arms.sh "$W" "$LABEL" long:gpu:fp16 long:cpu:fp32` then `S/run_arms.sh "$W" "$LABEL" long:gpu:fp32`.
    The script skips complete records (resume) and moves an incomplete record to `*.failed-<time>`; a
-   `WATCHDOG` line in the log means the 900 s limit hit. Window times land in `W/logs/holds.txt`.
+   `WATCHDOG` line in the log means the 900 s limit hit. The start and end time of each call land in `W/logs/holds.txt`.
 5. **Recount.** `python3 -I S/count.py "$W/raw" "$W/LiteRT-LM/research/issue-3913" [REF] > "$W/count.txt"`.
    Required: the line `integrity: OK …`. A `PROBLEM` line means a record is inconsistent (line count,
    runner `exact` vs recomputed, model / backend fields vs file name): fix the cause and rerun that arm;
    never edit a record.
 6. **Claims.** Write `claims.md` from the template in §5. Every number is copied from `count.txt` (name the
    section in a comment or footnote when it is not obvious); sha256 from step 2; runner and dylib sha256
-   from step 1; engine identity lines from count.txt §6; window times from `holds.txt`.
+   from step 1; engine identity lines from count.txt §6; run times from `holds.txt`.
 7. **Keep** `raw/`, `logs/`, `count.txt`, `claims.md`, `SHA256SUMS.txt` (bundle, runner, dylib),
    `W/LiteRT-LM/` (source + build, reusable) and the symlink `W/models/$LABEL.litertlm`. Delete
    `W/models/cache/` (the runner's weight / program caches, GBs), `W/dl/` and `W/venv/`. Never delete the
@@ -96,8 +93,7 @@ Work from the repo root; `S` = `skills/fidelity-check/scripts`.
 - Smoke replies carry no digits (§3 step 3).
 - `count.txt` shows `PROBLEM` lines, or "prefill identity across arms" is not N/N (the same case id got
   different prompt token counts in two arms = the arms did not see the same prompt).
-- A `WATCHDOG` line, or a window could not be taken within the time you have (quiet_hold blocks; say
-  how long you waited).
+- A `WATCHDOG` line.
 - Anything that would make you change a record, the cases, or the runner's settings to get a result.
 
 ## 5. Claims template
@@ -124,7 +120,7 @@ sha256 `<…>` (LiteRT-LM v0.18.0 xcframework); greedy, `maxOutputTokens 80`, `m
 - First wrong digit (fp16 failures): positions <min>–<max>; highest last-digit position among exact replies <p>.
 - Text identity: <the lines of count.txt §3 that matter: fp16 vs fp32 same file, cpu vs gpu>.
 - Engine (count.txt §6): `Selected adapter: …`, `RegisterAccelerator … GPU WebGPU` / `XNNPACK CPU accelerator registered.`
-- Windows: <taken–released per run_arms.sh call, from holds.txt>. Raw: `raw/`, logs: `logs/`, recount: `count.txt`.
+- Run times: <start–end of each run_arms.sh call, from holds.txt>. Raw: `raw/`, logs: `logs/`, recount: `count.txt`.
 
 ## Not claimed
 Root cause, other devices, other runtimes, speed (the runner's tok/s are recorded, not benchmarked).
@@ -139,9 +135,6 @@ Root cause, other devices, other runtimes, speed (the runner's tok/s are recorde
 - `fp16` as the runner's third argument means "runtime default" (`activationDataType: nil`); `fp32` forces
   FLOAT32. The record's `activation` field copies the argument string.
 - `maxNumTokens` is total context. A bundle exported with a 4096 cache cannot run `long` at 8192.
-- The hook that guards the measurement window reads command text: `python3` plus words like `probe`,
-  `export`, `bench` in the same command is denied while another job's measurement window is open. Run the Python
-  scripts from a script file or outside a window; the paths in this repo's name contain `bench`.
 - Compare prompt token counts per case id before trusting a cross-file comparison (`count.txt` top lines).
   A different chat template shows up there first.
 - One runner process per arm; never two arms at once on one GPU.

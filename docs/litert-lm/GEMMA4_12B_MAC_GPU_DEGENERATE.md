@@ -1,4 +1,4 @@
-# Bug report — `gemma-4-12B-it` LiteRT-LM emits degenerate output on the Mac GPU (ML Drift) backend
+# `gemma-4-12B-it` LiteRT-LM emits degenerate output on the Mac GPU (ML Drift) backend
 
 **Repo:** `litert-community/gemma-4-12B-it-litert-lm` (file `gemma-4-12B-it.litertlm`, int4).
 **Runtime:** LiteRT-LM, GPU backend (ML Drift / WebGPU) on Apple Silicon (macOS).
@@ -34,7 +34,7 @@ bandwidth in one sentence."), greedy:
 general gemma-4 issue — it is specific to the **gemma-4-12B `.litertlm`** (its conversion,
 or a kernel that only mis-fires at the 12B's shapes/dims on ML Drift).
 
-## Likely area (for triage)
+## Likely area
 
 The 12B differs from E2B in ways that stress GPU kernels at larger dims: 48 layers, hidden
 3840, **16 attention heads with dual head_dim (sliding 256 / full 512)**, `attention_k_eq_v`
@@ -59,12 +59,5 @@ litert-mac-verify gemma-4-E2B-it.litertlm  "<same prompt>" --max-tokens 32 --gre
 litert-mac-verify qwen3_4b_mixed_int4.litertlm "<same prompt>" --max-tokens 32 --greedy
 ```
 
-Raw console logs: `results/raw/2026-07-05-gemma4-12b-mac/` (12B) and
-`scratchpad/litert_triangulate.log` (E2B + Qwen3 controls).
-
-## Ask
-
-Please check whether the published `gemma-4-12B-it.litertlm` (a) reproduces on your ML Drift /
-Android GPU path or is Mac-GPU-only, and (b) whether re-converting fixes it. The model-card
-benchmarks imply it was validated on device — so a Mac-GPU-specific numeric regression in a
-12B-only kernel is the leading hypothesis.
+Raw console logs: `results/raw/2026-07-05-gemma4-12b-mac/` (12B: `console_litert.txt`; E2B +
+Qwen3 controls: `litert_triangulation.txt`).

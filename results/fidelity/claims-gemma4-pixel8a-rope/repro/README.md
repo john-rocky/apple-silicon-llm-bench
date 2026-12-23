@@ -2,14 +2,13 @@
 
 What produced `../raw/` and `../logs/` (`claims-gemma4-pixel8a-rope.md`), in the form it ran: the
 prompts, the plan of the legs, the settings of the device chain, the scorer and the recount. Python 3
-standard library and bash only. The chain itself is `community_accel_work/devicebench/llm_prompt_chain.sh`
-in [litertlm-convert](https://github.com/john-rocky/litertlm-convert) (README section "LLM prompt legs").
+standard library and bash only.
 
 | file | what |
 |---|---|
 | `gen_prompts.py` | PowerBeef's runner's prompt generator (`research/issue-3913/runner`, Swift) ported to Python: the LCG reference digits, the filler text, the instruction line. `python3 -I gen_prompts.py <his research/issue-3913 dir>` writes the 67 prompt files into `prompts/` and compares them with `prompts/SHA256SUMS` and `prompts/manifest.json`; with his `results/` present it also checks `expected` against every record of his published results. |
 | `prompts/SHA256SUMS`, `prompts/manifest.json` | the 67 prompts' sha256 (the chain checks them on the phone) and, per case: cases file, sentences, late, seed, expected digits, bytes, subset (`gpu26` = the 26 run with all three files, `cpu3` = the CPU controls), his E4B Mac prefill for the same prompt |
-| `plan_r2.tsv`, `gen_plan.py` | the 129 legs in the order they were run (the generator writes the file from the manifest); the first 96 ran inside the reservation |
+| `plan_r2.tsv`, `gen_plan.py` | the 129 legs in the order they were run (the generator writes the file from the manifest) |
 | `lane.env` | the chain's settings: the serial, the stage directory on the phone, the clock, `--disable_input_prompt_as_hint=true`, the scorer hooks |
 | `models.tsv` | the three model files with sha256 and byte count; put their directory in place of `MODELS_DIR` |
 | `kit.SHA256SUMS` | `litert_lm_advanced_main` and the seven `.so` of LiteRT-LM `main` at b7c40ea81 (android_arm64); `LLM_KIT` names a directory holding exactly these eight files and this list as `SHA256SUMS` |
@@ -36,9 +35,8 @@ in [litertlm-convert](https://github.com/john-rocky/litertlm-convert) (README se
 `log` and `prefill_mac_src` are paths of the run's working directory: `logs/android/r2a/<tag>` is
 `../logs/<tag>` here and `raw/mac/<file>` is `../../claims-gemma4-v0.18.0-mac-rope/raw/<file>`;
 `precision_src` names `K/android/sampler/<label>.peek.txt`, which is `sampler/<label>.peek.txt` here. A
-rerun writes them relative to this kit. `../logs/chain.log` is the chain's log of the reservation: `K/` in it
-is that working directory (its `android/` is this kit, its `raw/android/` is `../raw/`), and one queue
-line's session name is replaced by a placeholder.
+rerun writes them relative to this kit. `../logs/chain.log` is the chain's log: `K/` in it
+is that working directory (its `android/` is this kit, its `raw/android/` is `../raw/`).
 
 ## Checked from this layout on the Mac (2026-10-15)
 

@@ -335,8 +335,8 @@ CAPTURE_NOTES = {
         "**CoreML / ANE**: a fair re-capture was attempted via a side-loaded bundle. One cold run "
         "measured **25.3 tok/s**, but n=3 iso-runs were jetsam-killed (`signal 9`) — the gemma-3n "
         "bundle peaks at **~3.3 GB** (4 INT8 decode chunks + the 2.35 GB per-layer embedding table), "
-        "which sits at iOS's per-app memory ceiling. Withheld from the median table pending a "
-        "memory-trimmed bundle; the ~3.3 GB footprint is itself a finding for on-device gemma-3n. "
+        "which sits at iOS's per-app memory ceiling. Withheld from the median table; "
+        "the ~3.3 GB footprint is itself a finding for on-device gemma-3n. "
         "(The pre-fair Debug/iOS 26 row read 33 tok/s at 1187 MB on a lighter bundle.)",
 }
 
@@ -348,7 +348,7 @@ CAPTURE_NOTES = {
 INVOKE_CEILING = {
     ("iphone17pro", "qwen3-1.7b"):
         "**Core AI / ANE** (`static-shape`) is absent here by **invoke-failure, not omission**: the "
-        "1.7B static-shape ANE export loads but does not invoke on-device — a full run window produced "
+        "1.7B static-shape ANE export loads but does not invoke on-device — a full run produced "
         "no JSONL, while the Core AI **GPU** export (above) ran the same model cleanly. This is the same "
         "ANE invoke ceiling the 4B static export hits, so the GPU (`coreai-pipelined`) export is the only "
         "Core AI path that invokes ≥1.7B on this device. LiteRT-LM, by contrast, **does** invoke 1.7B "
@@ -430,7 +430,7 @@ HEADER = """# LiteRT-LM on Apple silicon — per-device package
 
 ## The short version
 
-A neutral, reproducible on-device benchmark built to be trustworthy to the people who ship the runtime:
+A neutral, reproducible on-device benchmark:
 **(1) a model with a published LiteRT-LM bundle** — **Qwen3-0.6B** (dense), measured on
 LiteRT-LM v0.13.1 (which fixed the mixed-INT4 Metal-GPU segfault that 0.12.0 hit); **(2) genuinely
 same-conditions** — same 128-token budget, greedy, cold-from-`nominal`, Release build, n=3 median,
@@ -564,7 +564,7 @@ def main():
             if pending_tp:
                 lines = [CAPTURE_NOTES.get((k, model),
                          f"{label}: captured pre-fair (Debug / iOS 26) — excluded from this "
-                         f"same-conditions table pending a fair (Release / iOS 27) re-capture.")
+                         f"same-conditions table: not a Release / iOS 27 capture.")
                          for k, label in pending_tp]
                 parts.append("> ⚠️ " + "\n>\n> ".join(lines) + "\n")
 
@@ -602,7 +602,7 @@ def main():
             if withheld_en:
                 parts.append(f"### Sustained throttling + energy\n\n"
                              f"> ⚠️ Captured pre-fair (Debug / iOS 26) for {', '.join(withheld_en)} and withheld "
-                             f"here pending a fair (Release / iOS 27, unplugged) re-capture. Archived raw files "
+                             f"here: they are not Release / iOS 27 / unplugged captures. Archived raw files "
                              f"are still linked under Provenance.\n")
 
             all_raw += rows["raw"]

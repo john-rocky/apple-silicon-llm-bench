@@ -131,18 +131,17 @@ quantization and is not comparable.
 
 ## Run record
 
-JST, 2026-10-18. Exports ran outside measurement windows through `quiet_wait.py` (`nice -n 10`);
-measurement arms ran inside this run's own measurement windows (`quiet_hold.py`), one runner process per arm.
+JST, 2026-10-18. Exports ran with `nice -n 10`; one runner process per arm.
 
 | step | from | to | note |
 |---|---|---|---|
-| export `ropecomposite` | 00:34:23 | 00:38:44 | 261 s wall; two short measurement windows of another job (00:35:59–00:36:47 and 00:38:11–00:38:53) overlapped it |
+| export `ropecomposite` | 00:34:23 | 00:38:44 | 261 s wall; the machine was not idle for part of it (00:35:59–00:36:47 and 00:38:11–00:38:53) |
 | export `ltdefault` | 00:39:58 | 00:43:45 | 221 s wall |
-| window A: `long` × {composite, control} × {gpu fp16, cpu} | 00:44:06 | 00:49:12 | 4 arms |
-| window B: `long` FLOAT32 × 2, `long` public fp16, `short` / `baseline` / `cross4096` composite fp16 | 00:49:21 | 00:53:05 | 6 arms |
-| own runner rebuilt at v0.18.0 (`quiet_wait.py`) | 00:53:16 | 00:53:37 | |
-| window C: own suite, composite gpu 10 reps | 00:53:38 | 01:00:53 | 1 arm |
-| window D: own suite, composite cpu 1 rep, control gpu 10 reps | 01:00:53 | 01:09:53 | 2 arms |
+| `long` × {composite, control} × {gpu fp16, cpu} | 00:44:06 | 00:49:12 | 4 arms |
+| `long` FLOAT32 × 2, `long` public fp16, `short` / `baseline` / `cross4096` composite fp16 | 00:49:21 | 00:53:05 | 6 arms |
+| own runner rebuilt at v0.18.0 | 00:53:16 | 00:53:37 | |
+| own suite, composite gpu 10 reps | 00:53:38 | 01:00:53 | 1 arm |
+| own suite, composite cpu 1 rep, control gpu 10 reps | 01:00:53 | 01:09:53 | 2 arms |
 
 No timeouts, no errors. Engine logs: `claims-gemma4-v0.18.0-mac-ropecomposite/logs/` (the complete stderr
 of each runner process, home directory shortened to `~`; the own-suite logs as `suite__*.log`). Raw records:

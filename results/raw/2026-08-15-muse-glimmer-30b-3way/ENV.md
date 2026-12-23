@@ -7,15 +7,13 @@ in this directory. Pins are mirrored in `environment.lock.json` (capture
 ## Hardware / OS / toolchain
 
 - Mac Studio (Mac16,9), Apple M4 Max (40-core GPU), 128 GB RAM — chassis verified via
-  `system_profiler` (an earlier note said "MacBook Pro"; that was wrong). All three arms
+  `system_profiler`. All three arms
   ran on this one machine, so the chassis does not differentiate the table; it matters only
   against figures measured elsewhere (e.g. Meta's published numbers are from a MacBook —
   same chip bin, different sustained cooling — and are deliberately not carried here).
 - macOS 27.0 (26A5406e) — verified via `sw_vers` on the capture day
 - Toolchain as observed on the capture day: Xcode 26.1.1 (17B100), Apple Swift 6.2.1
-  (swift-driver 1.127.14.1), the only Xcode installed. The notes that forced the
-  Core AI rebuild call the toolchain "Xcode 27 beta 5"; that label does not match
-  `xcodebuild -version` on this machine and is recorded as unverified.
+  (swift-driver 1.127.14.1), the only Xcode installed.
 
 ## Model
 
@@ -27,7 +25,7 @@ vocab 202048 untied). The 2.5 B vision encoder is not part of any arm.
 
 | arm | engine build | artifact (HF) | HF revision | quant | weights |
 | --- | --- | --- | --- | --- | ---: |
-| Core AI | fork `john-rocky/coreai-models` @ `58aab35` + session diff (below) | `mlboydaisuke/Muse-Glimmer-30B-CoreAI` | `dcda323` | int4 block-32 sym, absmax head ("int4hu") | 16.35 GB |
+| Core AI | fork `john-rocky/coreai-models` @ `58aab35` + local diff (below) | `mlboydaisuke/Muse-Glimmer-30B-CoreAI` | `dcda323` | int4 block-32 sym, absmax head ("int4hu") | 16.35 GB |
 | MLX | mlx-vlm 0.6.13 / mlx 0.32.0 | `mlx-community/Muse-Glimmer-30B-4bit` | `3e7677d` | community 4-bit | 18 GB |
 | ExecuTorch | upstream `pytorch/executorch` @ `abc5586` + 1 local commit (below) | `meta-models/Muse-Glimmer-30B-ExecuTorch-PTE` | `fc6fa93` | Meta official k-quant | 17.9 GB |
 
@@ -35,7 +33,7 @@ vocab 202048 untied). The 2.5 B vision encoder is not part of any arm.
 
 - Runner: `llm-runner` release build (2026-08-15) of the public fork
   `github.com/john-rocky/coreai-models` @ `58aab35` (branch `zoo-0.2`, tag `0.2.1-zoo` +1),
-  plus two uncommitted Swift diffs archived at
+  plus two local Swift diffs archived at
   `patches/coreai-models-58aab35-muse-bench-session.diff`:
   1. `LanguageModelCapabilities` init-label fix — required to build at all on this OS seed
      (the released package's prebuilt CLI tools die in dyld against 26A5406e);
@@ -53,8 +51,7 @@ vocab 202048 untied). The 2.5 B vision encoder is not part of any arm.
   (mlx-community; Meta). This bundle was exported by this repo's author
   (`conversion/export_muse_glimmer_decode_pipelined.py` in `john-rocky/coreai-model-zoo`,
   branch `muse-glimmer-30b` @ `a11f0f8`), gated token-exact against the fp16 authoring oracle.
-  Third parties can run the published bundle; they **cannot yet rebuild it** — the export
-  depends on authoring files not pushed anywhere as of this capture.
+  Third parties can run the published bundle.
 
 ### MLX
 
@@ -68,7 +65,7 @@ vocab 202048 untied). The 2.5 B vision encoder is not part of any arm.
   `abc5586` on `main`) — fairness rule 10 (prefer the official runtime SDK) satisfied.
 - Built with one local commit on top ("treat an empty LLM data path as absent"), archived at
   `patches/executorch-abc5586-empty-data-path.diff`. Arg-handling in the runner factory, not
-  a performance change; unpushed as of this capture, so it is vendored here.
+  a performance change.
 - `.pte` variant: `muse-glimmer-k-quant-17G-128K-text-solo-metal`. Meta's README states the
   `metal` backend is MLX-native — which is why raw MLX is the third arm (it separates
   "beats ExecuTorch" from "beats MLX").

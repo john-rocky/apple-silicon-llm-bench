@@ -7,7 +7,7 @@
 
 ## The short version
 
-A neutral, reproducible on-device benchmark built to be trustworthy to the people who ship the runtime:
+A neutral, reproducible on-device benchmark:
 **(1) a model with a published LiteRT-LM bundle** — **Qwen3-0.6B** (dense), measured on
 LiteRT-LM v0.13.1 (which fixed the mixed-INT4 Metal-GPU segfault that 0.12.0 hit); **(2) genuinely
 same-conditions** — same 128-token budget, greedy, cold-from-`nominal`, Release build, n=3 median,
@@ -146,7 +146,7 @@ Conditions: **fair** (0.13.1 · Release · 128-token cap · phys_footprint). Lit
 | MLX-Swift / GPU | Q4 | 3 | 46.2 | 155 | 170 | 3094 | 23.5 |
 | llama.cpp / GPU | Q4_K_M | 3 | 35.5 | 128 | 1456 | 253 | 36.4 |
 
-> ⚠️ **CoreML / ANE**: a fair re-capture was attempted via a side-loaded bundle. One cold run measured **25.3 tok/s**, but n=3 iso-runs were jetsam-killed (`signal 9`) — the gemma-3n bundle peaks at **~3.3 GB** (4 INT8 decode chunks + the 2.35 GB per-layer embedding table), which sits at iOS's per-app memory ceiling. Withheld from the median table pending a memory-trimmed bundle; the ~3.3 GB footprint is itself a finding for on-device gemma-3n. (The pre-fair Debug/iOS 26 row read 33 tok/s at 1187 MB on a lighter bundle.)
+> ⚠️ **CoreML / ANE**: a fair re-capture was attempted via a side-loaded bundle. One cold run measured **25.3 tok/s**, but n=3 iso-runs were jetsam-killed (`signal 9`) — the gemma-3n bundle peaks at **~3.3 GB** (4 INT8 decode chunks + the 2.35 GB per-layer embedding table), which sits at iOS's per-app memory ceiling. Withheld from the median table; the ~3.3 GB footprint is itself a finding for on-device gemma-3n. (The pre-fair Debug/iOS 26 row read 33 tok/s at 1187 MB on a lighter bundle.)
 
 ### Why it's fast — decode is memory-bandwidth-bound
 
@@ -162,7 +162,7 @@ Conditions: **fair** (0.13.1 · Release · 128-token cap · phys_footprint). Lit
 
 ### Sustained throttling + energy
 
-> ⚠️ Captured pre-fair (Debug / iOS 26) for CoreML / ANE, LiteRT-LM / GPU, MLX-Swift / GPU and withheld here pending a fair (Release / iOS 27, unplugged) re-capture. Archived raw files are still linked under Provenance.
+> ⚠️ Captured pre-fair (Debug / iOS 26) for CoreML / ANE, LiteRT-LM / GPU, MLX-Swift / GPU and withheld here: they are not Release / iOS 27 / unplugged captures. Archived raw files are still linked under Provenance.
 
 
 ---
@@ -186,7 +186,7 @@ Conditions: **fair** (0.13.1 · Release · 128-token cap · phys_footprint). Lit
 
 > **† Core AI / GPU** is shown **cold → warm** (45 → 66 tok/s): its Metal pipeline kernel cache persists across launches, so only the first launch after a fresh install is genuinely cold (n=1, 45); once primed it holds ~66 — the steady-state a user actually sees, and the fastest here. The **cold** figure is ranked against the cold-consistent runtimes (where cold = warm); the **warm** figure carries its own 🏆warm. Shown side-by-side rather than blended into a warm-biased median or hidden behind a cold-only number.
 
-> ⚠️ **Core AI / ANE** (`static-shape`) is absent here by **invoke-failure, not omission**: the 1.7B static-shape ANE export loads but does not invoke on-device — a full run window produced no JSONL, while the Core AI **GPU** export (above) ran the same model cleanly. This is the same ANE invoke ceiling the 4B static export hits, so the GPU (`coreai-pipelined`) export is the only Core AI path that invokes ≥1.7B on this device. LiteRT-LM, by contrast, **does** invoke 1.7B (rows above) — its iOS invoke ceiling sits above 1.7B.
+> ⚠️ **Core AI / ANE** (`static-shape`) is absent here by **invoke-failure, not omission**: the 1.7B static-shape ANE export loads but does not invoke on-device — a full run produced no JSONL, while the Core AI **GPU** export (above) ran the same model cleanly. This is the same ANE invoke ceiling the 4B static export hits, so the GPU (`coreai-pipelined`) export is the only Core AI path that invokes ≥1.7B on this device. LiteRT-LM, by contrast, **does** invoke 1.7B (rows above) — its iOS invoke ceiling sits above 1.7B.
 >
 > **Two LiteRT rows (int8 vs int4-mixed):** the int8 row is the safe baseline; the **int4-mixed** row (int4 body + int8 tied-embedding/lm_head) **roughly halves the gap** to the int4 peers vs MLX (from ~−54% at int8 to ~−25%), and is faster than Core AI's *cold* number. The earlier "PTQ int4 collapses sub-2B" was specifically the **embedding at int4**; keep it int8 and the int4 body is coherent: in the 256-token quality run its reasoning gets the first seven questions right, and the cap ends the reply before a final answer. The residual gap to pure-int4 runtimes is that int8 embedding/lm_head — the heaviest per-token read — which a 4-bit-QAT lm_head (not PTQ, which *does* collapse it) would close.
 

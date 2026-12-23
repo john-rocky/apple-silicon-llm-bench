@@ -17,7 +17,7 @@
 | Mac M4 Max | MLX | short prompt | **512 tok** | — |
 | Mac M4 Max | LiteRT-LM | short prompt | **512 tok** | — |
 
-decode はランタイム間で **iso**（プラットフォームごとに同じ生成トークン数 + greedy、注記がない限り同じ int4 重みサイズ）→ decode tok/s の比較は同条件（apples-to-apples）である。**Mac の *prefill* プロンプトはまだ iso ではない**（Core AI は 512 トークンのプロンプト、MLX/LiteRT は短いプロンプトを使用）→ これは **prefill tok/s にのみ** 影響し（方向性の参考のみ、後述）、decode には影響しない。現在は 1 つの共通プロンプトへの標準化を進めている。iPhone の表は完全に iso である。
+decode はランタイム間で **iso**（プラットフォームごとに同じ生成トークン数 + greedy、注記がない限り同じ int4 重みサイズ）→ decode tok/s の比較は同条件（apples-to-apples）である。**Mac の *prefill* プロンプトはまだ iso ではない**（Core AI は 512 トークンのプロンプト、MLX/LiteRT は短いプロンプトを使用）→ これは **prefill tok/s にのみ** 影響し（方向性の参考のみ、後述）、decode には影響しない。iPhone の表は完全に iso である。
 
 > **cold / warm（2026-07-13 更新、fairness-rules §2）。** 本レポートの iPhone 数値は **cold**
 > （新規プロセス・初回生成）であり、ベンダーのモデルカード（in-process 定常 = warm）とは直接
@@ -56,9 +56,9 @@ decode はランタイム間で **iso**（プラットフォームごとに同�
 | SmolLM3-3B | int4 | **192.9** | **196.0** | **91.2** |
 | Ministral-3-3B | int4 | **186.0** | **189.0** | **92.8** |
 
-§ VibeThinker の MLX は、同じパラメータ数にもかかわらず他の 1.5B Qwen 系モデルより約 1.8× 遅く decode する（176 vs ~320）— おそらく config 内の intermediate/vocab がより大きいためで、再確認のためにフラグを立てている。
+§ VibeThinker の MLX は、同じパラメータ数にもかかわらず他の 1.5B Qwen 系モデルより約 1.8× 遅く decode する（176 vs ~320）— おそらく config 内の intermediate/vocab がより大きいためだが、未確認である。
 
-‡ Gemma3-1B LiteRT = **自前で変換**（google/gemma-3-1b-it → 公式 `litert_torch` で int4 BOCTAV4 に変換。litert-community のミラーは HF-gated）。1B + gemma 向けにチューニングされた LiteRT カーネルにより **185.7** で decode する — より大きな汎用 int4 ビルド（OLMo-2-1B 140, Qwen3-1.7B 116, Llama-3.2-3B 94）より *速い* 。これは `litert-speed-findings.md` の「Gemma は first-class な LiteRT カーネルの扱いを受けるが、汎用のサードパーティ経路は受けない」というテーゼを直接示す例である。ここでは MLX との差も相応に小さい（345 / 186 = 1.86×）。
+‡ Gemma3-1B LiteRT = **自前で変換**（google/gemma-3-1b-it → 公式 `litert_torch` で int4 BOCTAV4 に変換。litert-community のミラーは HF-gated）。1B + gemma 向けにチューニングされた LiteRT カーネルにより **185.7** で decode する — より大きな汎用 int4 ビルド（OLMo-2-1B 140, Qwen3-1.7B 116, Llama-3.2-3B 94）より *速い* 。これは「Gemma は first-class な LiteRT カーネルの扱いを受けるが、汎用のサードパーティ経路は受けない」ことを直接示す例である。ここでは MLX との差も相応に小さい（345 / 186 = 1.86×）。
 
 `*` int8 = litert-community がそのモデルについて公開している唯一の quant。int4 の MLX/Core AI セルとは iso-bit ではない。
 `†` Gemma3-1B Core AI は `coreai-models/export/pipeline.py` へのローカルな text-only-config 修正による（そうしないと gemma3 ラッパーは
@@ -93,7 +93,7 @@ sliding/full attention が、single-mask / single-RoPE の iOS パイプライ�
    推論モデルに最も強く影響する）、そのため我々は **int4 を指定するのではなく quant を開示する** ことにしている: MLX/Core AI との差の
    一部は公開された quant によるものであり、ランタイムによるものではない。
 3. **Core AI の prefill は別格である**（3.6–4.2 k tok/s vs LiteRT の約 0.2–0.7 k）— Falcon3 と一致する。
-4. **根本原因は `litert-speed-findings.md` から変わっていない:** LiteRT-LM は int4×int8 の **INTEGER** matmul を
+4. **根本原因:** LiteRT-LM は int4×int8 の **INTEGER** matmul を
    **WebGPU(Dawn)→Metal** デリゲート上で実行する。一方 MLX/Core AI は int4→fp16 に dequantize して **native-Metal の fp16 GEMM** を実行し、
    これは Apple GPU が極めて高速に処理する。decode の差は bit 幅ではなく、カーネル / デリゲートの効率による。
 5. **Core AI のアーキテクチャ・カバレッジが実務上の制約だった — 2026-06-25 の export pass がその大半を解消し、
@@ -144,8 +144,8 @@ MLX 34.0 vs Core AI ANE 24.2 / GPU 19.3（≈ LiteRT 18.4）、SmolLM3-3B MLX 36
 range` でクラッシュする — Mac の `llm-benchmark` の `RoPE freqs [48] ≠ half_embed [64]` 失敗と同じ根本原因であり、標準パイプラインは
 full rotary を前提としている。**Gemma3-1B ANE** は、交互の sliding/full attention + local/global の dual RoPE を
 single-mask/single-RoPE の iOS パイプラインでは表現できない（GPU は問題なし — 103.6）。**Ministral-3-3B ANE** は multimodal-FP8 の
-`Mistral3ForConditionalGeneration` loader を必要とする（GPU は macOS-shim 経路で提供 — 17.6）。（前セッションの注記: VibeThinker の
-ANE バンドルを再構成して **71.5 tok/s** を計測した。`ministral3`/OLMo-2/VibeThinker には mlx-community の iPhone リポジトリが存在しない。）
+`Mistral3ForConditionalGeneration` loader を必要とする（GPU は macOS-shim 経路で提供 — 17.6）。（VibeThinker の
+ANE バンドルは再構成して **71.5 tok/s** を計測した。`ministral3`/OLMo-2/VibeThinker には mlx-community の iPhone リポジトリが存在しない。）
 
 **iPhone の 3B int4 は LiteRT-LM で問題なくロードできる — 以前の失敗は LiteRT ではなく *ハーネス* の設定ミス
 （メモリ entitlement の欠如）だった。** BenchmarkApp は `com.apple.developer.kernel.increased-memory-limit`
@@ -198,13 +198,13 @@ Ministral-3-3B GPU）。≤1.7B-qwen と 1B では Core AI ≥ MLX ≫ LiteRT、
 LiteRT-LM のオンデバイスの差は **int8 のバイト**（~1.5×、精度コストあり）**と** **delegate**（~1.7×、iso-int4、品質中立）の **両方** である —
 「単に int8 だから」では説明がつかず、native-Metal カーネル経路の方が大きく、よりクリーンなてこである。
 
-**Core AI static-GPU の 3-way — 先送り（coverage gap）。** ANE-vs-GPU の *エンジン* を、static-shape と palettized quant を揃えて
+**Core AI static-GPU の 3-way — 未計測（coverage gap）。** ANE-vs-GPU の *エンジン* を、static-shape と palettized quant を揃えて
 切り分けるための static-shape-on-GPU export を計画し、10 個の dense モデルすべてについてコンパイルした（`*_static_gpu`、ANE 領域が 0 であることを検証済み）が、
 アプリの Core AI ランタイムでは **ロードできない**: すべてのエンジン variant（`static-shape` /
 `coreai-pipelined` / auto）が `EngineFactory` で POSIX Code 2 `No such file` で失敗する — GPU コンパイルは
 `mpsExecutable.mpsgraphpackage`（original/specialized モデル + resources.bin）を出力するが、static エンジンが消費する per-bucket の
 `binary_0.llir.bundle/…/extend_*` アーティファクトを欠いている。修正は export 側（GPU バケットの完全な
-specialization、または gemma4-bucketed への移植）であり、**別セッションに先送りした**。したがって ANE-vs-GPU の decode 行は
+specialization、または gemma4-bucketed への移植）にある。したがって ANE-vs-GPU の decode 行は
 記載どおりに成立する: ≈ タイで、モデルによって符号が反転する（DeepSeek は ANE>GPU、Qwen3-1.7B/VibeThinker は GPU>ANE）= これは
 export-shape + cold-launch の効果であって、**安定したエンジンの順位ではない** — そして ANE の擁護可能な強みは依然としてエネルギー +
 排他性（MLX/LiteRT は ANE をまったくターゲットにできない）であり、生の decode tok/s ではない。
@@ -331,24 +331,15 @@ Core AI が（トレースではなく）再実装するのは、**ステート�
 MoE、diffusion、SAM / depth-anything / YOLO / efficient-SAM、音声（whisper / wav2vec2 / clap）、T5 をオンデバイスで **到達でき、しかも高速に実行できる**
 — `coreai-models` の zoo には 20+ のファミリーがある。LiteRT-LM は今日それに匹敵できない: 最新のアーキ（MoE / MLA / SSM）は **変換後でも CPU に
 落ちて** しまい、その **GPU カーネル層は閉じている**（ML Drift はプリビルドで、外部のカーネル登録経路がない）。したがって LiteRT-LM の真の強みは
-**摩擦ゼロの dense 変換 + 可搬性 / クロスハードウェアの到達範囲** であって、生のカバレッジの広さ *ではない* — そして高レバレッジな
-要望は **天井を上げること: (a) 新アーキ向けのコンバーター修正、(b) Core AI を拡張するのと同じようにコントリビューターが拡張できるよう
-GPU カーネル層を開放すること** であり、加えて dense 経路の Apple-GPU 速度差を埋めること（後述）である。（ここで扱う 10 個 — すべて dense —
+**摩擦ゼロの dense 変換 + 可搬性 / クロスハードウェアの到達範囲** であって、生のカバレッジの広さ *ではない*。（ここで扱う 10 個 — すべて dense —
 のうち、LiteRT は **モデルごとのコードなし** で 10/10 を変換する。Core AI はアーキごとに手書きクラスを必要とするが、いったん書けば Mac で同じく **9/10**
 を実行する。この *dense における手軽さ* の論点は、**新しいアーキテクチャの限界費用** — LiteRT はゼロ、Core AI はクラス 1 つ — であって、恒久的な
 カバレッジの天井ではない。2026-06-25 の pass が示したとおりである。）
 
-## LiteRT-LM への提言（インパクト順）
-1. **weight-only int4 + FLOAT 演算（int4→fp16 dequant + fp16 GEMM）を実際に動作させる** — 現状では
-   変換はできるが WebGPU デリゲートでハングする（`deliverables/litert-float-gpu-hang/`）。これは MLX/Core AI の
-   演算モデルであり、Apple-GPU の decode 同等性への単一で最もインパクトの大きい経路である。
-2. Apple 向けの **ネイティブ Metal デリゲート**（WebGPU/Dawn→Metal に対して）で抽象化層を取り除く。
-3. **Core AI を拡張するのと同じようにコントリビューターが LiteRT-LM を拡張できるよう、天井を上げる** — (a) 最新アーキ向けにコンバーターを
-   修正する（MoE / MLA / SSM — 現状では変換後でも CPU に落ちる）、(b) **GPU
-   カーネル層を開放する**（ML Drift はプリビルドで外部のカーネル登録経路がない）。これが、dense コンバーターが手軽であるにもかかわらず、現状で
-   LiteRT-LM のオンデバイスのモデルセットを Core AI 以下に抑えている要因である。
-4. **LiteRT の真の強みに振り切る** — クロスハードウェアの到達範囲（Android の Qualcomm/NPU）と 1 つの可搬なバンドル。
-   Apple GPU では MLX/Core AI がネイティブの下限であり、（上回ることではなく）同等が現実的な目標である。
+## LiteRT-LM の Apple GPU で確認した制約
+- **weight-only int4 + FLOAT 演算（int4→fp16 dequant + fp16 GEMM）** は、
+  変換はできるが WebGPU デリゲートでハングする。これは MLX/Core AI の
+  演算モデルである。
 
 ## 方法論 / 再現
 **オープンなハーネス — 自分で再現できる: https://github.com/john-rocky/apple-silicon-llm-bench**（中立的で、すべてのランタイムに対する単一の

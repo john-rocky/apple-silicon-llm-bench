@@ -33,8 +33,7 @@ OpenCL GPU context — so the GPU backend is unavailable and execution falls bac
 
 The CPU fallback is corroborated by the throughput: at 0.6B, LiteRT-CPU is ~48% of MLX's
 Metal-GPU decode, settling to ~66% at 4B–8B (the larger, more bandwidth-bound models let the
-CPU exploit M4 Max's high unified-memory bandwidth). **This is a real per-platform gap** — a
-Metal GPU path on macOS is the obvious win for "performance across desktop."
+CPU exploit M4 Max's high unified-memory bandwidth). **This is a real per-platform gap.**
 
 A secondary observation (same root as the iPhone Qwen3 energy hang): a
 `DEADLINE_EXCEEDED … callback_thread_pool` fires on **teardown** after each short-chat result is
@@ -55,12 +54,6 @@ same thread-pool timeout that makes sustained 600 s generation hang on-device.
 - **Memory crossover at 8B:** LiteRT (mmap'd weights) holds a *lower* peak `phys_footprint` than
   MLX (weights loaded into arrays) — 3451 vs 4757 MB — the same mmap effect seen on iPhone.
 - LiteRT-CPU decode is extremely stable run-to-run (e.g. 8B: 65.2 ± <1 tok/s).
-
-## Why this matters for LiteRT
-The desktop story today is **CPU-only on Apple Silicon**. For performance and
-memory across desktop, mobile, and web, the actionable items are (1) a Metal GPU backend on
-macOS (the OpenCL path is a dead end on Apple Silicon), and (2) the `callback_thread_pool`
-teardown/sustained-generation timeout (shared with the iPhone hang).
 
 ## Reproduce
 ```bash

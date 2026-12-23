@@ -121,9 +121,8 @@ everything below is headless.
   MTL_DUMP_DIR=out MTL_DUMP_DISPATCH_LIMIT=40000 DYLD_INSERT_LIBRARIES=$PWD/libmtl_dump.dylib \
     python scripts/metal-profile/litert_decode_driver.py model.litertlm --prompt ... --max-output-tokens 40 --out x.json
   ```
-  Do not commit the extracted MSL (it is the vendor's shader code) nor per-kernel geometry
-  tables; commit only the per-pipeline sizes and hashes needed to reproduce the ablation, which
-  is what `results/raw/2026-09-08-m4max-metal-profile-0170/mtl-dump/` holds.
+  `results/raw/2026-09-08-m4max-metal-profile-0170/mtl-dump/` holds only the per-pipeline sizes
+  and hashes needed to reproduce the ablation.
 - **Trap — the first token is not the steady state.** LiteRT-LM compiles a second set of
   pipelines after the first decode step: prefill and decode token 1 run a longer path (40
   dispatches per layer) than steady decode (29 per layer, different kernels). A dump limited to
@@ -137,5 +136,5 @@ everything below is headless.
   on M4 Max because the fp16 round trip goes to DRAM; steady decode does not run that path, so
   it says nothing about the decode number. The decode baseline is `gemv_variants.swift`,
   validated against the ablation.
-- `sudo powermetrics` needs a TTY password in an unattended session; the frequency axis was not
+- `sudo powermetrics` needs a password typed on a TTY; the frequency axis was not
   re-captured on 2026-09-08 (the 07-07 result — top DVFS state in every cell — was not re-tested).

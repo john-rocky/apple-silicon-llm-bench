@@ -21,7 +21,7 @@ NOT re-captured — and why:
   combination (`methodology/coreai-build-regression-2026-07.md`). June cold
   rows stay published with a "warm pending" flag.
 - **CoreML-LLM 0.6B**: the stateful-chunks bundle is no longer on the device
-  or the Mac; re-conversion is a separate work item.
+  or the Mac.
 - The 9 other models of the 11-model cross-framework table: Core AI bundles
   were removed from the device (storage) and can't be rebuilt (same toolchain
   regression). Their June cold table stands, labelled cold.

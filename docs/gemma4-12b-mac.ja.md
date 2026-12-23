@@ -36,7 +36,7 @@ fp16 (reference):     'thought\nThe capital of France is Paris.'
 q4_0-snapped (int4):  'thought\nThe capital of France is Paris.'   ← 完全一致
 ```
 
-→ **int4 q4_0 は coherent で、ここでは fp16 と bit 一致**。STATE の「27/35 FAIL」は **評価バーが厳しすぎた**（fp32 と argmax 完全一致は *どんな 4bit も* 通らない。q4_0 GGUF ですら無理）だけで、**実生成は正しい**。正しいバーは「coherent か / q4_0 リファレンス一致か」。
+→ **int4 q4_0 は coherent で、ここでは fp16 と bit 一致**。「27/35 FAIL」は **評価バーが厳しすぎた**（fp32 と argmax 完全一致は *どんな 4bit も* 通らない。q4_0 GGUF ですら無理）だけで、**実生成は正しい**。正しいバーは「coherent か / q4_0 リファレンス一致か」。
 
 ## LiteRT degenerate は Mac-GPU ランタイムバグ（裏どり済み）
 

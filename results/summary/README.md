@@ -18,4 +18,4 @@ surfaced here as `engine_version`/`engine_artifact`; new writers must emit
 Release-regression diffing over this layer: `scripts/regression_diff.py`
 (quality joins on tag; device cells join on device/runtime/model/task/cold-warm
 with budget-mode-rule/spread-rule/cross-session guardrails). The capture+diff loop is
-`./reproduce <platform> <table> --regress` (continuous-bench condition 3).
+`./reproduce <platform> <table> --regress`.

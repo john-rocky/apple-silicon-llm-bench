@@ -59,12 +59,6 @@ Also present in the org (text-gen, **bundle format not individually re-verified 
   community upload (`lyafence/MiniCPM5-1B-SFT-litertlm`), not an official LiteRT bundle — usable for
   a smoke test, but not the artifact to cite.
 
-**We are set up to run a fair cross-runtime bench (throughput · memory · energy · sustained
-throttling, vs MLX / llama.cpp / CoreML on the same device) within days of LiteRT publishing an
-LFM2 or MiniCPM `.litertlm`** — it's a `ModelCatalog` entry plus a side-load, on the harness that
-already drives Qwen3 and Gemma. We're tracking the `litert-community` org and will pounce when they
-land.
-
 ## Reproduce this snapshot
 
 ```bash

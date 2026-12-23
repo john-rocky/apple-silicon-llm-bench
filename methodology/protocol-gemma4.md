@@ -26,13 +26,13 @@ closing them, and each one is larger than the deviation that led to it.
 | 1 | **decode measured at 128 tokens**, not 256 — `ShortChatTask`, the published ① column | open by design: ① *is* the short-chat column. The 256-token figure is the ④ column, `long-context-1024-gen256`. Two columns, both labelled. |
 | 2 | **context never forced to 2048** — `prepareContext` sized it to `prompt + maxTokens + 512` (≈660 short-chat, ≈1,849 at p=1024) | **fixed**: `--context-tokens`, recorded per run as `contextTokensConfigured`. |
 | 3 | **no warm side-by-side was captured** — every published cell is cold | **addressed by the re-capture**: `--runs 4`, run 1 discarded, median of 2–4. |
-| 4 | **LiteRT-LM's `benchmark()` cannot express the protocol context.** The Swift helper hardcodes `maxNumTokens: max(prefill, decode) + 32` — **1056** at 1024x256, not 2048. So the entry point the protocol names could never produce the configuration the protocol specifies. | **fixed** by a patch to the vendored package (`ios/BenchmarkApp/Vendored-patches/`). `Engine.initializeForBenchmark` is module-internal, so no wrapper could do it. **Worth raising upstream.** |
+| 4 | **LiteRT-LM's `benchmark()` cannot express the protocol context.** The Swift helper hardcodes `maxNumTokens: max(prefill, decode) + 32` — **1056** at 1024x256, not 2048. So the entry point the protocol names could never produce the configuration the protocol specifies. | **fixed** by a patch to the vendored package (`ios/BenchmarkApp/Vendored-patches/`). `Engine.initializeForBenchmark` is module-internal, so no wrapper could do it. |
 | 5 | **`prepareContext` was implemented by exactly one runtime.** LiteRT-LM sized its KV from the task; **llama.cpp was pinned at `n_ctx = 4096`**; MLX is dynamic-KV. The published memory column therefore compared three arms at three different context budgets, in one column, without saying so. | **partly fixed**: llama.cpp now honours it. MLX allocates what it uses and has no budget to force — that has to be *disclosed*, not fixed. |
 | 6 | **The deep-context cells had no cross-arm instrument.** `benchmark()` forces prefill without a prompt and only LiteRT-LM has it, so it cannot produce the other four arms' cells at all. | **fixed**: `long-context-1024-gen256` runs every arm, LiteRT-LM included, on one instrument. The vendor `benchmark()` number is reported as its own row — card-comparable, not column-comparable. |
 
 | 7 | **The Mac CLI could not express the protocol at all.** `yardstick run` accepted only `--task/--runtime/--model/--output/--warm/--runs`: no `--context-tokens`, no `--litert-native-benchmark`, and not even the `--model-id` spelling the iOS driver uses. Every Mac cell therefore ran at whatever `prepareContext` derived from the prompt — deviation #2 above, fixed on iOS and left open here for months — and no Mac row could ever be card-comparable. | **fixed** 2026-07-28 (`-r3`): all three flags parsed, bad values rejected rather than defaulted, and the native path emits the same `YARDSTICK_NATIVE_OK` line the iPhone driver does so one importer handles both. |
 | 8 | **`--runs 4` measured a run it always discards.** The positional rule keeps runs 2–3, so a 4-run launch and a 3-run launch yield the same two usable runs — the 4th is captured, thrown away, and its heat carried into the next cell. | **fixed**: `RUNS` defaults to 3. This is not a cosmetic change: heat is the binding constraint on how many arms fit in a session, and this returns ~25% of it. |
-| 9 | **Two arms were not runnable in this checkout at all.** The MLX-OptiQ E2B catalog entry and the entire Cactus runtime existed only in `~/code/apple-silicon-llm-bench`. An earlier plan explicitly left `CactusRuntime` unported — correct for a memory-only question, wrong for a table. This is why the published table has two MLX rows nine days apart. | **fixed** 2026-07-28: OptiQ catalog entry, `CactusRuntime` + vendored xcframework, `RuntimeKind.cactus`, factory case, and `stage-cactus` all ported. |
+| 9 | **Two arms were not runnable in this checkout at all.** The MLX-OptiQ E2B catalog entry and the entire Cactus runtime were missing from it. This is why the published table has two MLX rows nine days apart. | **fixed** 2026-07-28: OptiQ catalog entry, `CactusRuntime` + vendored xcframework, `RuntimeKind.cactus`, factory case, and `stage-cactus` all ported. |
 
 Two consequences worth stating plainly:
 
@@ -55,7 +55,7 @@ Two consequences worth stating plainly:
   app-path run. **One instrument now gives the cross-arm prefill row for every arm**;
   the vendor-`benchmark()` row remains a separate, card-reconciliation-only measurement.
 
-## Traps that have already cost a day each
+## Measurement traps
 
 **First-ever ≠ cold.** Fairness rule 2 splits them for a reason. Measured 2026-07-26/27, same
 device, same task, same build: LiteRT prefill reads **~1,650 tok/s** on the runs right after an
@@ -68,20 +68,18 @@ the same thing at 2.6×. **Never quote a prefill number from the first runs afte
 run then reads 13% slower with double the tail latency and half the GPU power (155→135 tok/s,
 ITL p95 6.6→12.3 ms, 22.2→12.4 W). Delete it before any GPU timing.
 
-**The two checkouts behave differently at the token cap.** `~/Downloads/ios-llm-benchmark`
-drains the stream and stamps `cappedAt`; `~/code/apple-silicon-llm-bench` breaks out, which
-leaves the callback task queued and wedges the *next in-process run* for ~10 minutes
-(`callback_thread_pool DEADLINE_EXCEEDED`). Measure from this checkout.
+**Drain the stream at the token cap.** This harness drains the stream and stamps `cappedAt`.
+Breaking out of the stream leaves the callback task queued and wedges the *next in-process run*
+for ~10 minutes (`callback_thread_pool DEADLINE_EXCEEDED`).
 
 **A `--runs N` launch runs back-to-back, and the protocol does not.** The spec says
 "fans or **a few minutes between runs**". Our launches put ~18 s between runs and 180 s only
 between launches, so run 4 of every 4-run launch is measurably throttled — LiteRT-LM −12.9%,
 −23.3%, −25.0% and llama.cpp −7.1%, −11.0% against run 2 of the same launch (2026-07-27,
 p=1024/g=256). Warm (model stays loaded) and cooled (wait between runs) are **not** in
-conflict; the app simply does not implement the pause. *Follow-up for the app: an inter-run
-sleep that does not unload the model.*
+conflict; the app simply does not implement the pause.
 
-Until it exists, exclude the tail **by position, never by its thermal flag.** Flag-based
+Without that pause, exclude the tail **by position, never by its thermal flag.** Flag-based
 exclusion is asymmetric: on the same round LiteRT-LM's run 4 crossed into `fair` and was
 dropped while llama.cpp's run 4, degraded by 11%, stayed `nominal` and was kept — which
 flatters the faster arm by ~1.8% purely because it heats up first. The positional rule (drop

@@ -1,6 +1,6 @@
 # python-envs — observed specs of the venvs behind published rows
 
-`pip list --format=freeze` snapshots taken 2026-08-05 (continuous-bench gap ①-2: the
+`pip list --format=freeze` snapshots taken 2026-08-05 (the
 Python side of every published number must be reproducible from the repo). These are
 records of the environments **as they were when the rows were captured** — including
 `pip` itself and, in lt092run's case, the whole conversion stack that shared the venv.

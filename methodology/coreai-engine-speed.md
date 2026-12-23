@@ -15,7 +15,7 @@ memory-bandwidth ceiling (~1,800 tok/s). Core AI even ran the *longer* context
 ### Reproduce
 ```bash
 # Core AI (official microbench tool)
-cd ~/code/coreai/coreai-models
+cd <work>/coreai-models
 DEVELOPER_DIR=/path/to/Xcode-beta.app/Contents/Developer \
   xcrun swift run -c release llm-benchmark \
     --model exports/qwen3_0_6b_dynamic -p 128 -g 256 -n 3
@@ -27,7 +27,7 @@ python -m mlx_lm generate --model mlx-community/Qwen3-0.6B-4bit \
 
 **Caveat:** different tools / prompts (synthetic vs real). The ~2× signal is
 robust; an exact figure needs both run through one harness (yardstick) with the
-same prompt. TODO.
+same prompt.
 
 ## The paradox to investigate
 
@@ -75,7 +75,7 @@ Also: the "static int8" exports were meant for the ANE but the **beta ANE
 compiler rejects them** (`MLIR MPS→ANEC failed`) → silent **GPU fallback** —
 so they get neither ANE efficiency nor the pipelined-GPU fast path.
 
-### Measured (iPhone 17 Pro, from `ondevice/*_RESULTS.md`)
+### Measured (iPhone 17 Pro)
 | Model · path | tok/s | vs MLX/CoreML |
 | --- | ---: | --- |
 | Gemma4 E2B — GPU monolith int8, hand-rolled | 22–24 | ~1.5× slower (CoreML 34) |
@@ -99,8 +99,3 @@ So even the zoo's *best* hand-rolled path is ~parity; the shipped ANE path is th
   non-blocking dispatch + callback (CPU/GPU overlap), and pipelined KV growth
   (buffer-expand+blit) to drop host-cache without hitting the in-graph-write
   SIGSEGV.
-
-**Decisive next experiment:** export Qwen3.5-0.8B as a full (non-head-split)
-dynamic bundle and run it through `llm-benchmark` (which uses the pipelined
-engine). Fast → path A is proven; SSM error → the engine can't carry SSM and
-path B is the route.

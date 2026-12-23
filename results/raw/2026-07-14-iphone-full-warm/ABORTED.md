@@ -1,4 +1,4 @@
-# Campaign r1 — ABORTED at cell 8/50 (04:04), superseded by `2026-07-14-iphone-full-warm-r2`
+# Aborted run: stopped at cell 8/50 (04:04), superseded by `2026-07-14-iphone-full-warm-r2`
 
 Stopped deliberately after discovering that every ct041-lineage Core AI cell
 hard-crashes at load: the device (iOS 27 beta 24A5355q, June-era) SIGSEGVs in
@@ -13,7 +13,7 @@ was restarted as r2 in a single measurement session.
 
 The 4 MLX/LiteRT cells completed here are valid but re-measured in r2 for
 same-session comparability; the device-jsonl files are kept for reference only.
-Do NOT import rows from this directory.
+Rows from this directory are not for import.
 
 Cells completed before abort:
 - mlx Qwen3-0.6B: cold 167.33, warm 167.34/168.66/166.93 (verdict OK)

@@ -52,4 +52,4 @@ Min platform: iOS 18 / Swift 6.
 
 ## Status
 
-Wired and building. iPhone benchmark runs once the user supplies signing.
+Wired and building.

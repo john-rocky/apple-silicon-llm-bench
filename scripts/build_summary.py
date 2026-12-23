@@ -281,7 +281,7 @@ def main():
             "Release-regression diffing over this layer: `scripts/regression_diff.py`\n"
             "(quality joins on tag; device cells join on device/runtime/model/task/cold-warm\n"
             "with budget-mode-rule/spread-rule/cross-session guardrails). The capture+diff loop is\n"
-            "`./reproduce <platform> <table> --regress` (continuous-bench condition 3).\n"
+            "`./reproduce <platform> <table> --regress`.\n"
         )
     print(f"wrote {qp} ({qn} rows)")
     print(f"wrote {dp} ({dn} rows)")

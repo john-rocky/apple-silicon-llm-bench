@@ -1,7 +1,7 @@
-# Comprehensive on-device benchmark — runbook (prep'd 2026-06-24)
+# Comprehensive on-device benchmark — runbook (2026-06-24)
 
 Goal: one pass that captures **speed + memory + energy** across **every comparable model × runtime** on
-iPhone 17 Pro. Everything Mac-side is staged; this is the plug-in-and-go guide.
+iPhone 17 Pro. This is the plug-in-and-go guide.
 
 Driver: `scripts/comprehensive_bench.sh` · Matrix: `results/raw/2026-06-25-comprehensive/manifest.tsv`
 (set `DEV=<devicectl id>` env if the identifier changed.)
@@ -10,7 +10,7 @@ Driver: `scripts/comprehensive_bench.sh` · Matrix: `results/raw/2026-06-25-comp
 - **App build:** must be the one with the memory entitlements (`increased-memory-limit` +
   `extended-virtual-addressing`). It's wired in `ios/BenchmarkApp/project.yml` + `BenchmarkApp.entitlements`;
   the capabilities are registered on the App ID. Rebuild via Xcode (capabilities need the GUI once) or, if the
-  profile is cached, `xcodebuild ... -derivedDataPath ~/bench-dd build` then install. **Without these, ≳2 GB
+  profile is cached, `xcodebuild ... -derivedDataPath <work>/bench-dd build` then install. **Without these, ≳2 GB
   models falsely OOM** (this was the whole 3B saga — see `docs/litert-community-vs-mlx-coreai.md`).
 - **Device space:** the side-load set is large (Qwen3-8B ANE 5.2 GB, etc.). Free space first; uninstall/reinstall
   the app to clear stale side-loads if needed. >1 GB pushes over WiFi can truncate — prefer USB for `stage`.
@@ -48,12 +48,12 @@ scripts/comprehensive_bench.sh collect
 battery actually dropped** (the metric self-verifies). Key derived numbers: `energyJoulesPerToken`,
 `averagePackagePowerW`, `batteryDeltaPercent`, plus `tokens/Wh` (compute from joules; iPhone 17 Pro pack = 16.5 Wh).
 
-Suggested energy subset (the efficiency story = the next theme):
-- ANE vs GPU on Core AI (same model): `core-ai/qwen3-1.7b-ane` vs `…-gpu` — **the money shot** (ANE should win J/token).
+Suggested energy subset:
+- ANE vs GPU on Core AI (same model): `core-ai/qwen3-1.7b-ane` vs `…-gpu` (ANE should win J/token).
 - Core AI vs MLX vs LiteRT on one mid model (Qwen3-1.7B) — efficiency across runtimes.
 - A 3B (Llama-3.2-3B) MLX vs LiteRT — efficiency at the size that stresses memory.
 
-## Comparable matrix (what's staged)
+## Comparable matrix
 | Family | Sizes | Core AI (ANE/GPU) | MLX | LiteRT-LM |
 |---|---|---|---|---|
 | Qwen3 | 0.6 / 1.7 / 4 / 8B | ✓ all (side-load) | ✓ 4bit | ✓ (0.6/4/8B community, 1.7B local int4) |
@@ -78,7 +78,7 @@ Suggested energy subset (the efficiency story = the next theme):
 - **`devicectl --console` inside a `while read` loop eats the loop's stdin** — the driver uses `</dev/null`.
 - **Wireless option for energy:** pair over WiFi (`…coredevice.local`) so you can drive runs with USB unplugged.
 
-## Mac iso protocol — make prefill iso too (NEW; iPhone is already iso)
+## Mac iso protocol — make prefill iso too (iPhone is already iso)
 The published Mac table measured decode iso (same 512-gen + greedy for all runtimes) but the **prefill prompt was
 not iso** (Core AI used a 512-token synthetic prompt, MLX/LiteRT short prompts → prefill tok/s only directional).
 Fix going forward: **all three runtimes use the SAME prompt-token-count AND the SAME decode-token-count**, greedy.
@@ -91,8 +91,7 @@ Standard: **512-token prefill + 512 decode, greedy, n≥3.** One shared prompt f
    - **MLX:** `mlx_lm.generate --model <repo> --prompt "$(cat prompt_512.txt)" --max-tokens 512 --temp 0`
      (or the `scripts/measure_energy.py` wrapper for the streamed decode rate)
    - **LiteRT-LM:** `litert-mac-verify <model> "$(cat prompt_512.txt)" --max-tokens 512 --backend gpu`
-3. Report decode tok/s (iso as before) AND prefill tok/s (now iso — drop the "directional-only" caveat once
-   re-measured). Update the report's Conditions table to "Mac prefill = 512-token shared prompt (all runtimes)".
+3. Report decode tok/s (iso as before) AND prefill tok/s (iso with the shared prompt).
 
 Note: decode tok/s barely moves vs the old numbers (decode is prefill-insensitive); this mainly makes the
 **prefill** column a fair apples-to-apples comparison and removes the only non-iso caveat in the study.

@@ -1,6 +1,6 @@
 # Operations — running this repo as a standing benchmark
 
-The runbooks a team needs to operate this repo continuously: release
+Runbooks for operating this repo continuously: release
 regressions, adding models/arms/devices, and the parts that stay manual. The
 measurement rules live in `methodology/fairness-rules.md` (11 rules + the
 working-rule slug table); this file is only *how to run the machine*.
@@ -69,8 +69,7 @@ working-rule slug table); this file is only *how to run the machine*.
    with `GSM8K_MODEL_ID=<catalog id>` and `GSM8K_QUANT=<label>` so the report
    carries the join key (quality<->speed joins on model_id + runtime +
    thinking). Validate answer extraction on a few items first — chat-template
-   and thinking-mode defaults differ per arm (budget-mode-rule; checklist in
-   the knowledge repo).
+   and thinking-mode defaults differ per arm.
 5. Android: the cells line IS the registration (HF repo id + `file=` for GGUF
    quant choice). Nothing else to edit.
 
@@ -103,20 +102,20 @@ working-rule slug table); this file is only *how to run the machine*.
 | step | why it cannot be automated |
 |---|---|
 | energy cells (`manual=1`) | unplug discipline: battery-delta needs the cable out, <=90% charge, Auto-Lock off — physically a human step |
-| iOS/Mac builds | Xcode 27 beta is not on hosted runners; owner hardware builds + signs |
+| iOS/Mac builds | Xcode 27 beta is not on hosted runners; builds and signing run on local hardware |
 | device staging (side-loaded bundles) | artifacts live outside HF; `copy_to` steps per campaign |
 | pin bumps | a version bump is a decision, not an event — release-watch tells you, you decide |
 
 ## Known limits an operator must not discover the hard way
 
-- **Core AI arm is best-effort**: PLE models (Gemma-4 E2B/E4B) need the
-  unpublished `COREAI_STATIC_INPUTS` engine patch; a clean clone reports
-  `unsupported`. The Mac external `llm-benchmark` rows are not
+- **Core AI arm is best-effort**: PLE models (Gemma-4 E2B/E4B) need an
+  engine patch (`COREAI_STATIC_INPUTS`); a clean clone
+  reports `unsupported`. The Mac external `llm-benchmark` rows are not
   protocol-identical (own timing, no context budget) and say so in provenance.
 - **GSM8K beyond the LiteRT arm still shells to external checkouts**
   (`environment.lock.json` → `external_instruments_not_yet_in_repo`).
 - **Cross-session device drift is 16-25%**: never
-  compare absolute numbers across sittings without anchors; the differ
+  compare absolute numbers across sessions without anchors; the differ
   enforces this (INFO-ONLY / anchor-normalized).
 - **litert cells can stall ~10 min at teardown** — the iPhone runner's
   gtimeout is load-bearing; keep `CELL_TIMEOUT=3600` for litert cells.

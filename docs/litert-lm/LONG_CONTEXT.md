@@ -24,7 +24,7 @@ machine past ~16K. Long context is memory-bound, not compute-bound, well before 
 1. **KV is pre-allocated to a fixed `maxNumTokens`, and any longer prompt is rejected** —
    `INVALID_ARGUMENT: Input token ids are too long: 2682 >= 512`. Unlike a dynamic-KV runtime, you
    must declare the max context up front. (Fixed in our adapter: `MediaPipeRuntime` now sizes
-   `maxNumTokens` to prompt+output via `prepareContext`, not just the output budget — see the commit.)
+   `maxNumTokens` to prompt+output via `prepareContext`, not just the output budget.)
 2. **With the KV sized to fit the long prompt, generation then segfaults** (SIGSEGV / rc=139) on the
    macOS CPU path, at every size (0.6/4/8B), for both ~2.7K and ~10.7K prompts. So **litert
    long-context is currently unavailable on macOS** — it either rejects the prompt or crashes.
@@ -34,11 +34,5 @@ prompt) runs at CPU decode 266 / 110 / 67 tok/s (0.6/4/8B) — i.e. decode is st
 *output*; only a long *input* breaks it.
 
 > The litert long-context blockers are macOS-CPU-path findings (same backend caveat as
-> [`MACOS_DESKTOP.md`](MACOS_DESKTOP.md)); the iPhone Metal-GPU path may differ and is worth testing
-> after the next on-device build. Adapter `prepareContext` is now correct for both platforms, so the
-> iPhone run will tell us whether the cap→segfault is macOS-specific.
-
-## For LiteRT
-- Long context on the macOS build is a hard gap (reject-or-crash); decode-over-long-*output* is fine.
-- The KV-pre-allocation model (declare `maxNumTokens` up front, reject longer) is a real design
-  constraint for variable-context apps vs dynamic-KV runtimes — worth documenting either way.
+> [`MACOS_DESKTOP.md`](MACOS_DESKTOP.md)); the iPhone Metal-GPU path may differ. Adapter
+> `prepareContext` is correct for both platforms.

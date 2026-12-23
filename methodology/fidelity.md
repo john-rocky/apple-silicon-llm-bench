@@ -25,7 +25,7 @@ Cross-runtime comparisons (LiteRT-LM vs llama.cpp vs MLX) are reported only as a
 tokenizer implementation, and sampler, so a delta is not attributable to the
 backend. This repo has already paid for that lesson once — the same Gemma-4
 weights score 85% on LiteRT and 48% on fp16-activation runtimes purely from the
-wNa8o8 co-design (see CLAUDE.md rule 2). Cross-runtime rows answer a different,
+wNa8o8 co-design. Cross-runtime rows answer a different,
 still useful question: *is the corruption class LiteRT-specific or Metal-wide?*
 If llama.cpp's Metal backend passes the same suite the same model class fails on
 LiteRT-LM Metal, that localizes the defect; if both fail, it points at shared
@@ -36,11 +36,11 @@ GPU numerics (fp16 accumulation) rather than one runtime's kernels.
 | # | Runtime | A/B | Device | Model | Status |
 |---|---|---|---|---|---|
 | 1a | LiteRT-LM | cpu vs gpu (Metal) | Mac (M4 Max) | official Gemma 4 E2B/E4B `.litertlm` | run 2026-10-06 on v0.17.1: `results/fidelity/claims-gemma4-v0.17.1-mac.md`; run 2026-10-15 on v0.18.0 with the LiteRT-LM #3913 rotary-position patches (PowerBeef's cases and runner, fp16 / FLOAT32 / cpu controls): `results/fidelity/claims-gemma4-v0.18.0-mac-rope.md`; run 2026-10-18 on v0.18.0 with an own E2B export carrying litert-torch's `odml.rope` composite against the same export without it (litert-torch #1343 question 1): `results/fidelity/claims-gemma4-v0.18.0-mac-ropecomposite.md` |
-| 1b | LiteRT-LM | cpu vs gpu (Metal) | iPhone 17 Pro | same bundles | next: BenchmarkApp suite task (the exact #2814 config) |
+| 1b | LiteRT-LM | cpu vs gpu (Metal) | iPhone 17 Pro | same bundles | not run (the exact #2814 config, as a BenchmarkApp suite task) |
 | 1c | LiteRT-LM | cpu vs gpu (OpenCL) | Pixel 8a (Mali-G715) | Gemma 4 E2B `.litertlm`, unmodified and #3913-patched | run 2026-10-15 with the Android CLI from `main` b7c40ea81: `results/fidelity/claims-gemma4-pixel8a-rope.md` |
 | 2 | llama.cpp | cpu (`-ngl 0`) vs Metal | same Mac/iPhone | Gemma QAT GGUF | localizes Metal-wide vs LiteRT-specific |
 | 3 | MLX / Core AI | (no clean in-runtime A/B — GPU/ANE only) | Mac/iPhone | scoreboard rows only | optional |
-| 4 | LiteRT-LM | cpu vs OpenCL/NPU | Android (Adreno) | official bundles | #3012 class; hardware permitting |
+| 4 | LiteRT-LM | cpu vs OpenCL/NPU | Android (Adreno) | official bundles | #3012 class |
 
 Pipeline smokes may use any local bundle; **claims runs use official
 `litert-community` bundles only**, so results indict the runtime, not our
@@ -87,8 +87,7 @@ once; case ids are unique; generation is byte-deterministic from the seed.
   state-dependent (the Pixel 7 per-turn leak), and a long-lived engine is how
   real apps run.
 - **Total-context sizing**: for LiteRT-LM, `maxNumTokens` is *total context*,
-  and undersizing it **corrupts output instead of truncating** (CLAUDE.md rule
-  3) — a fidelity harness that got this wrong would manufacture its own
+  and undersizing it **corrupts output instead of truncating** — a fidelity harness that got this wrong would manufacture its own
   positives. The runner sizes it from the largest included case
   (`est × 1.35 + budget + 64`, rounded up to 128) unless overridden.
 - **Hang policy**: per-generation timeout (default 300 s). On timeout the runner
@@ -123,8 +122,7 @@ What is deliberately **not** claimed: cross-runtime superiority, root cause
 
 ## Boundary with sibling harnesses
 
-Three tools by the same author answer three different questions — keep them
-separate and cross-linked, or from outside they read as duplicates:
+Three tools by the same author answer three different questions:
 
 - **litertlm-release-gate** — *does what a user installs today generate at
   all?* Per-channel, per-release; canary generation checks pipe health, and
@@ -132,11 +130,6 @@ separate and cross-linked, or from outside they read as duplicates:
 - **this suite** — *does the backend reproduce values correctly?* Per-backend,
   statistical (greedy × reps), catches exactly what the gate passes through.
 - **edge-llm-bench** — *how fast, how long?* Performance and endurance.
-
-Planned integration: a smoke/core fidelity run per release feeds one PASS/FAIL
-row into the gate's table, adopting the gate's vocabulary (PASS/FAIL/SKIP;
-every FAIL maps to an upstream issue number); device-matrix arms (Android)
-ride edge-llm-bench's device fleet.
 
 ## File map
 

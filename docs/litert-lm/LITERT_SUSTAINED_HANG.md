@@ -1,6 +1,6 @@
 # LiteRT-LM v0.13.1 — sustained Qwen3 generation hangs / `DEADLINE_EXCEEDED` on iOS GPU
 
-> Bug report for the `google-ai-edge/LiteRT-LM` team. Reverse-engineered from the **v0.13.1**
+> Reverse-engineered from the **v0.13.1**
 > source as vendored in this repo (`ios/BenchmarkApp/Vendored/LiteRT-LM`, `version.bzl`
 > `VERSION = "0.13.1"`) plus the observed on-device symptom. Causes below are labelled as
 > **hypotheses** — we read the code to ground them, but have not isolated a single root cause
@@ -176,18 +176,12 @@ instrumentation*.
 - **Embed + sign `libLiteRtTopKMetalSampler.dylib`** in the app bundle so the GPU sampler loads,
   then re-measure. Removes the CPU-sampling amplifier without changing the workload.
 - **Chunk the sustained workload** into many turns each well under 10 min and short enough to drain
-  callbacks (e.g. 128–512 tokens per turn, looped), instead of one 600 s turn. Avoids both A and B —
-  this is our likely interim path to get a LiteRT-LM energy/throttle row.
+  callbacks (e.g. 128–512 tokens per turn, looped), instead of one 600 s turn. Avoids both A and B.
 
 ## What would confirm this quickly
 
 - Log which sampler path is taken (Metal GPU vs CPU fallback) at `RegisterNewSession`.
 - Log `callback_thread_pool` queue depth + per-callback latency during sustained decode.
-- Include **which** `WaitUntilDone` deadline fired (task-level `kDefaultTimeout` at
-  `session_advanced.cc` vs the 10 s callback drain at `threaded_execution_manager.cc:458`) in the
-  surfaced error.
-- Consider making `kDefaultTimeout` configurable via `EngineConfig`, and resolving the
-  `TODO b/476205457` so `FinishTask` no longer blocks on a synchronous callback drain.
 
 ## Impact
 

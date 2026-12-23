@@ -12,7 +12,7 @@
 Cases are PowerBeef's `cases/` (`research/3913` at 39d5a014): a subset of 26 run with all three
 files (`baseline` s104 / s117 / s120 / s123 / s125 / s127 × seeds 1–3 = 18 cases, prompts 1705–2061
 tokens; `long` s129 / s161 / s190 / s250 × seeds 1–2 = 8 cases, 2094–3983 tokens), plus 15 more
-`baseline` cases run with the unmodified file only in the time left (s122 / s124 / s126 / s129 /
+`baseline` cases run with the unmodified file only (s122 / s124 / s126 / s129 /
 s142 × seeds 1–3, prompts 1982–2297). Each case asks the model to copy a 48-digit number placed
 before a filler text; `exact` means the reply is the number, digit for digit. The prompts were
 generated on the Mac from a Python port of his runner's generator
@@ -67,7 +67,7 @@ not a benchmark.
 
 ## Run record
 
-JST, 2026-10-15, one reservation of the phone (09:20:34 – 10:00:45), USB, one
+JST, 2026-10-15 (09:20:34 – 10:00:45), USB, one
 `litert_lm_advanced_main` process per case with a readiness gate (thermal status, GPU cooling)
 before each. Order: original gpu 26 → original cpu s104-seed1 → rope512 gpu 26 → rope2048 gpu 26 →
 original cpu s125-seed1, s129-seed1 → original gpu, 15 more `baseline` cases. 96 processes, all
@@ -91,11 +91,11 @@ past the point where `release/v0.18.0` branched and is not a descendant of the v
 records: `claims-gemma4-pixel8a-rope/raw/r2a__E2B-<file>__<backend>-<activations>.jsonl`, one JSON
 line per case with `id`, `prefill`, `exact`, `expected`, `output`, `firstMismatchPosition`, the
 process's command line and wall time; engine logs (stdout and stderr of every process):
-`claims-gemma4-pixel8a-rope/logs/`, with the chain's own log of the reservation as `logs/chain.log`.
+`claims-gemma4-pixel8a-rope/logs/`, with the chain's own log of the run as `logs/chain.log`.
 The run's inputs and tools are in `claims-gemma4-pixel8a-rope/repro/` (README there): the prompt
 generator and the prompts' checksums, the plan of the legs, the chain's settings, the model and
 binary checksums, the scorer that turned each process's output into its record, and the recount.
 Three record fields hold paths of the run's working directory: `log` (`logs/android/r2a/<tag>` is
 `claims-gemma4-pixel8a-rope/logs/<tag>` here), `prefill_mac_src` (`raw/mac/<file>` is
-`claims-gemma4-v0.18.0-mac-rope/raw/<file>`) and `precision_src` (`K/android/sampler/<label>.peek.txt`
-is `repro/sampler/<label>.peek.txt`).
+`claims-gemma4-v0.18.0-mac-rope/raw/<file>`) and `precision_src` (the file is
+`repro/sampler/<label>.peek.txt` here).

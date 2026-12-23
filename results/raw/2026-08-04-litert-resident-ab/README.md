@@ -1,8 +1,7 @@
 # 2026-08-04 same-session resident-memory A/B — LiteRT-LM 0.14.0 vs 0.15.0 (iPhone 17 Pro)
 
 **Question:** is the +17% deep-context resident (published 849 MB → 996 MB in today's
-protocol run) a v0.15 regression or cross-session drift? (X-post 2/4 claims LiteRT-LM is
-"the only runtime under a gigabyte on both counts".)
+protocol run) a v0.15 regression or cross-session drift?
 
 **Design:** two installs side by side — `…llmbench014` (vendored v0.14.0, upstream tag +
 the two binaryTarget checksum fixes, thinking wiring compiled out) and `…llmbench`
@@ -24,8 +23,8 @@ earlier protocol files — excluded by timestamp).
   self-consistent). The metric is session-state-sensitive by construction (it counts
   resident pages, a function of system memory pressure).
 - Version-wise, v0.15.0 keeps ~560 MB LESS resident than v0.14.0 in the same state, and
-  ~110 MB less footprint. The "under a gigabyte on both counts" claim holds on the
-  current release in today's state (984/704) — and would have FAILED on 0.14 (1,541).
+  ~110 MB less footprint. v0.15.0 is under a gigabyte on both counts (resident and footprint)
+  in today's state (984/704); 0.14 was not on resident (1,541).
 
 ## Contamination disclosure (why speed from this session is NOT quotable)
 

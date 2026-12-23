@@ -7,7 +7,7 @@
 
 ## Stacks
 - coreai-core 1.0.0b1 / coreai-torch 0.4.0 / coreai-opt 0.2.0 / coreai-models 0.1.0 (venv installed 2026-06-09)
-- coreai-models repo: local checkout @ b1cb71b + session patches (see CAVEAT in summary md); upstream main @ 0c1055f at bench time
+- coreai-models repo: @ b1cb71b, patched; upstream main @ 0c1055f at bench time
 - mlx-lm 0.31.3 / mlx 0.31.2 (python 3.14.5)
 - torch 2.9.0
 

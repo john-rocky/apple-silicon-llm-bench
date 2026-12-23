@@ -37,7 +37,7 @@ litert / mlx(PTQ) / optiq / llamacpp, n=8 warm per chat/depth cell (positional r
   fleet_exports tbl bundle + `--raw-dir` PLE dump + `COREAI_CHUNK_THRESHOLD=1` — the route
   behind the published 82.4/75.9; this session read 81.7/74.0 (n=5).
 
-MLX lineage note (for the write-up): this campaign's MLX arm is the hub PTQ model
+MLX lineage note: this campaign's MLX arm is the hub PTQ model
 `mlx-community/gemma-4-e2b-it-4bit` @ `2387675…` (the July re-upload; recorded per-row in
 `modelRevision`). The published Mac 8,505/171.3 row came from a same-ckpt int4-g32 conversion
 AND the 2c3e507-era checkpoint — different lineage; do not mix the two in one cell.

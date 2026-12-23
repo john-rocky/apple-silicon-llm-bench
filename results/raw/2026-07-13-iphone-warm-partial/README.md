@@ -1,7 +1,7 @@
-# iPhone warm re-capture — Tier 1 PARTIAL (2026-07-13, NOT publishable)
+# iPhone warm re-capture — Tier 1 partial (2026-07-13, unconfirmed)
 
 Console-only (driver v1 did not copy device-jsonl back). Warm = median of runs 2-4.
-DO NOT cite until reproducibility + persistence + Core AI are fixed.
+These numbers are not confirmed; do not cite them.
 
 ## Captured (console `tier1_console.txt`)
 | model | runtime | build | cold | warm (r2-4 med) | note |
@@ -15,4 +15,4 @@ DO NOT cite until reproducibility + persistence + Core AI are fixed.
 ## Preliminary signal (NOT confirmed)
 If MLX 0.6B warm ~179 holds, LiteRT 120 = 0.67x MLX — i.e. the published "118.6 vs 119.6 tie"
 was LiteRT-Release vs MLX-**Debug** (119.6 is a Debug row). Would confirm a Debug/Release
-contamination on top of the cold/warm issue. MUST reproduce cleanly before claiming.
+contamination on top of the cold/warm issue. Not reproduced.

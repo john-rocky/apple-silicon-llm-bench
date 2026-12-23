@@ -1,4 +1,4 @@
-# int8-vs-int4 same-session pair capture — runbook (prepared 2026-07-20, awaiting device)
+# int8-vs-int4 same-session pair capture — runbook
 
 **Purpose.** The all-int4 comparison needs int4/int8 uplift *ratios*, and
 cross-session ratios are invalid on this device (build/state drift; see
@@ -19,22 +19,16 @@ session: 4 pairs × (official int8 + own BOCTAV4 int4), interleaved per model.
 **Validation & import (after the run).**
 - Every run JSON must show `initialThermalState == nominal` and
   `batteryState == unplugged`; re-run any cell that fails (the app JSON is the
-  ground truth — this is the 07-20 lesson).
+  ground truth).
 - Ratios: quote warm medians (r2-4) from adjacent cells of the same pair.
-- Import policy decision at import time: the int8 cells can either (a) stay
-  session-local (ratio evidence only; RESULTS.md keeps the 07-14 warm-matrix int8
-  rows) or (b) supersede the 07-14 int8 rows — pick (b) only if re-rendering the
-  whole litert-community cluster story on the new build is wanted.
-- Post format: extend the existing "LiteRT int8 vs int4 — measured
-  (supplementary)" pattern (per-model table, parity caveats: DeepSeek −8 pt GSM8K /
-  VibeThinker degenerate → int8 stays the parity row; TinySwallow + Phi-4-mini are
-  8/8 int4-clean).
+- Parity caveats: DeepSeek int4 is −8 pt GSM8K and VibeThinker int4 is degenerate, so int8
+  stays the parity row; TinySwallow + Phi-4-mini are 8/8 int4-clean.
 
-**Mac-side sources (pre-downloaded 2026-07-20, `hf download` cache):**
+**Mac-side sources (`hf download` cache):**
 - litert-community/DeepSeek-R1-Distill-Qwen-1.5B — `DeepSeek-R1-Distill-Qwen-1.5B_multi-prefill-seq_q8_ekv4096.litertlm`
 - litert-community/TinySwallow-1.5B-Instruct — `TinySwallow-1.5B-Instruct.litertlm`
 - litert-community/VibeThinker-1.5B — `VibeThinker-1.5B.litertlm`
 - litert-community/Phi-4-mini-instruct — `Phi-4-mini-instruct_multi-prefill-seq_q8_ekv4096.litertlm`
 
-int4 Mac sources: tinyswallow/vibethinker `-v2` + phi4 under `~/code/litertlm-convert/out/`;
+int4 Mac sources: tinyswallow/vibethinker `-v2` + phi4 under `<work>/out/`;
 DeepSeek int4 = device-only until phase 0 backs it up.

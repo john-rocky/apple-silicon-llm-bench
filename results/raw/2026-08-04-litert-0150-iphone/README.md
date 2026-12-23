@@ -2,12 +2,12 @@
 
 **Build:** BenchmarkApp with `Vendored/LiteRT-LM` at tag v0.15.0 (binaryTarget =
 release `CLiteRTLM.xcframework.zip`, checksum d6ccf6b5… — verified by local shasum
-against the tag's Package.swift). App additions this session: `--litert-thinking`
+against the tag's Package.swift). App additions: `--litert-thinking`
 launch flag (ThinkingConfig(enableThinking: true, budget −1) into ConversationConfig),
 short-chat honors `--max-tokens`, harnessStamp records `+litert-thinking`.
 **Conditions:** iPhone 17 Pro (iOS 27b3), UNPLUGGED 75–80%, serial launches with
 120–180 s cooldowns, one run per launch. Driver: `scripts/bench_litert_0150_iphone.sh`,
-chronology `drive.log`, raw JSON in `app-path/` (committed subset; the full device pull stays local per repo convention).
+chronology `drive.log`, raw JSON in `app-path/` (committed subset).
 
 ## Results (median of warm launches, run 1 discarded by position)
 
@@ -35,8 +35,8 @@ Every run generated the identical 1,267-token thinking turn (greedy determinism 
 
 Reading: on-device, thinking mode COSTS decode throughput on LiteRT (2.1× on the
 engine-average), unlike depth (flat). Softer than Core AI's 34.2→11.7 (2.9×), and the
-memory cost is nil. The campaign expectation "LiteRT stays flat" was about
-decode-at-depth, which held; thinking-mode throughput is a different axis and is not flat.
+memory cost is nil. Decode-at-depth stayed flat; thinking-mode throughput is a different
+axis and is not flat.
 
 ## Caveats / instrumentation notes
 
@@ -47,10 +47,9 @@ decode-at-depth, which held; thinking-mode throughput is a different axis and is
 - `decodeTokensPerSecondWallClock` under thinking (42.8) is NOT interpretable as
   answer-phase decode: chunk-count semantics are ambiguous when the thought channel is
   filtered. Quote the engine counter and the direct wall-clock times only.
-- Resident-memory (+6% short / +17% deep vs published) needs a same-session 0.14 A/B
-  before it is called a 0.15 regression — cross-session resident comparisons violate the
+- Resident-memory (+6% short / +17% deep vs published) is not called a 0.15 regression
+  here (that takes a same-session 0.14 A/B) — cross-session resident comparisons violate the
   session-variance rule; footprint (the jetsam-relevant number) is flat-to-lower.
-- Two plugged smoke cells (06:28 / 06:31 UTC, coldRun, charging) are in `app-path/` (committed subset; the full device pull stays local per repo convention) for
+- Two plugged smoke cells (06:28 / 06:31 UTC, coldRun, charging) are in `app-path/` (committed subset) for
   completeness — NOT protocol cells; excluded from every median above.
-- Energy: not re-captured — the trigger (large speed movement) is not met on device
-  (+1.6% decode).
+- Energy: not re-captured (no large speed movement on device: +1.6% decode).

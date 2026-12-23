@@ -70,8 +70,7 @@ n=1 per arm at this dir's date (round 2 captured 2026-07-29/30 — see `../2026-
 
 - **A2 mlx/optiq n=6** (< the n≥7 floor, which is our own convention): the 4th launch was
   lost when the device left WiFi range mid-block (console and on-device store agree: 9 runs
-  each). litert's anchor cell is n=8. Options: publish at n=6 disclosed, or re-run A2 whole
-  in one sitting; do NOT top up cross-sitting.
+  each). litert's anchor cell is n=8.
 - **E round 1 is n=1 per arm** (this dir); round 2 landed 2026-07-29/30 (see the 07-30
   README) completing n=2 — which is what exposed the 5%-step gauge quantization: the
   cross-round pairs disagree ×~2 wherever the two deltas landed on different steps.

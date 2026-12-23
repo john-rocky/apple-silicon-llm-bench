@@ -11,7 +11,7 @@ exports (`exports/*_dynamic_ct041`) — the 0.4.0-era IRs no longer compile on t
 | Model | ct041 today | June ref | Δ |
 |---|--:|--:|---|
 | qwen3-0.6b | 503.1 | ~500 (27β re-export era; macOS-26 artifact was 1,121) | ✓ |
-| qwen3-1.7b | 298.2 | 239.1 | **+25% — outlier, needs a second look** (June value may have had its own issue; flagged, not published as a comparison) |
+| qwen3-1.7b | 298.2 | 239.1 | **+25% — outlier, unexplained** (June value may have had its own issue; not used as a comparison) |
 | qwen3-4b | 148.6 | 145.4 (official-recipe matrix) | ✓ +2% |
 | deepseek-r1-1.5b | 324.4 | 319.5 | ✓ |
 | gemma3-1b | 331.8 | 327.2 | ✓ |
@@ -26,7 +26,7 @@ exports (`exports/*_dynamic_ct041`) — the 0.4.0-era IRs no longer compile on t
 **Key validation:** for 10 of 12 models the ct041 lineage reproduces the June Core AI Mac
 numbers within ±2% — the 0.4.1 re-export is measurement-equivalent to the June artifacts for
 the fleet (the qwen3-0.6b macOS-26-era artifact remains the known exception, and qwen3-1.7b
-is flagged). This licenses the iPhone campaign's ct041 bundles as comparable hardware-lineage,
+is the outlier). This licenses the iPhone campaign's ct041 bundles as comparable hardware-lineage,
 with the label kept anyway.
 
 Raw per-model JSON: `*.json` (llm-benchmark `--output-json`), 5 trials each. phi4-mini json

@@ -29,10 +29,10 @@ How to read the columns:
 
 ## Commands
 
-Downloads (models deleted after the run):
+Downloads:
 
 ```sh
-export HF_HOME=/private/tmp/odp-bench/hf HF_HUB_DISABLE_XET=1
+export HF_HOME=<work>/hf HF_HUB_DISABLE_XET=1
 huggingface-cli download unsloth/Nemotron-3-Nano-30B-A3B-GGUF --include "*Q4_K_M*"          # rev 9ad8b366
 huggingface-cli download nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF --include "NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf"   # rev ba223d14
 huggingface-cli download mlx-community/NVIDIA-Nemotron-3-Nano-30B-A3B-4bit   # rev 832f602e

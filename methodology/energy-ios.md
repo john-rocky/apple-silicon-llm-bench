@@ -10,7 +10,7 @@ never one device to another.
 > 1. *Fair-start battery-delta* (07-19 headline cells, e.g. LiteRT 0.122 /
 >    MLX 0.151): the two headline cells started in thermal state `fair`,
 >    violating the nominal-start protocol.
-> 2. *Nominal start/end battery-delta* (`-r3`, 07-28/29 rounds 1–2): protocol-
+> 2. *Nominal start/end battery-delta* (`-r3`, 07-28/29): protocol-
 >    clean, but the instrument itself turned out to be broken — see the finding
 >    below. Its apparent MLX-first ranking was a quantization artifact.
 >
@@ -78,7 +78,7 @@ Consequences:
 Energy cells must start `nominal`. The gate lives **in the app**: at launch it
 checks `ProcessInfo.thermalState` and, if not nominal, prints
 `YARDSTICK_THERMAL_DEFER` and exits code 7 **before loading a model** —
-battery-temperature telemetry lags ~30 min (07-20 lesson), so the app's own
+battery-temperature telemetry lags ~30 min, so the app's own
 thermal state is the only trustworthy gate. The driver
 (`bench_gemma4_e2b_protocol_iphone.sh`, `launch_gated`) retries a deferred
 cell up to 3× with 600 s cools; three deferrals = record the skip, never

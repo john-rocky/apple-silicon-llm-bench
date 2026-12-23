@@ -1,7 +1,7 @@
 # Comparability re-capture — Gemma-4-E2B, iPhone 17 Pro
 
-**Trigger:** the 2026-07-26 audit of the delivered report found that several published
-comparisons put numbers of different kinds side by side. The measurements themselves
+**Trigger (2026-07-26):** several published comparisons put numbers of different kinds side by
+side. The measurements themselves
 reproduce exactly; what failed was the claim layer. This runbook re-captures the axes on one
 stated basis so the claims can be rebuilt.
 
@@ -60,7 +60,7 @@ phone alone (charging drove MLX to `fair` within two cells on 2026-07-26).
 
 ## Decision rules — what may be claimed afterwards
 
-Apply these literally; they are what the audit was missing.
+Apply these literally.
 
 1. **Decode.** Publish `decodeTokensPerSecondWallClock` for every arm, or publish both columns
    labelled. Do not rank on `decodeTokensPerSecond` — it is engine-reported for two arms and
@@ -99,12 +99,8 @@ Apply these literally; they are what the audit was missing.
    `results/raw/2026-07-26-definitive/`. **The importer has no `--since`** — the pull contains
    every capture the device has ever taken, so filter by the run-start timestamp (echoed at the
    end of the run) before importing, or the directory will mix app builds and protocols.
-3. Apply the corrections that were held for this measurement (notes outside this repo,
-   items 1, 2, 3-first-half, 10, 11, 12).
-4. Regenerate `x_deepcontext_e2b_iphone.png` on the chosen basis, and the hero chart if the
+3. Regenerate `x_deepcontext_e2b_iphone.png` on the chosen basis, and the hero chart if the
    decode column moves.
-5. Publish the corrections with the
-   final numbers rather than the provisional ones.
 
 
 ---
@@ -155,8 +151,8 @@ Running LiteRT-LM once on the **CPU** backend leaves
 | cache moved aside | **153.2 tok/s** | **6.78 ms** | **21.81 W** |
 | 2026-07-19 reference | 155.0 | 6.59 | 22.17 |
 
-p50 barely moves while p95/p99 double: the GPU is stalling, not running slower. This cost us a
-day — the 7/26 Mac energy re-capture read 0.098 J/tok against a published 0.154 and looked like
+p50 barely moves while p95/p99 double: the GPU is stalling, not running slower. The 7/26
+Mac energy re-capture read 0.098 J/tok against a published 0.154 and looked like
 a 36% improvement, when it was a contaminated run. **Check for the cache before any GPU timing,
 and delete it if a CPU run happened since the last capture.**
 

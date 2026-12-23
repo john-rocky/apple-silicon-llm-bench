@@ -24,6 +24,6 @@ Default built-in prompt (39 tokens), same binary, for reference: cpu decode 27.4
 
 ## Notes
 
-- Mac and phone protocols differ (CLI synthetic 512/256 vs real prompt, EOS-limited); stated in any post.
+- Mac and phone protocols differ (CLI synthetic 512/256 vs real prompt, EOS-limited).
 - On this q8 bundle the phone GPU prefills 2.8x faster than CPU but decodes slower (21.8 vs 27.8 tok/s). Not investigated; an int4 or GPU-targeted bundle was not tested.
 - Raw logs: `litertlm-qwen2.5-1.5b-raw/` (`mac_{cpu,gpu}.txt`, `s26_{cpu,gpu}_p512_{1,2,3}.txt`, `s26_cpu_varA_full.txt` for the ignored-flags run, the prompt file and the loop script).

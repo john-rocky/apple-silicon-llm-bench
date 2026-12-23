@@ -66,11 +66,10 @@ adapter prefers the standard (non-`-web`, non-NPU) `.litertlm`; each also ships 
 
 **Wired against v0.13.1.** The adapter builds against `LiteRTLM` on Mac + iOS.
 The published iPhone 17 Pro decode/TTFT/memory/energy cells were **captured on
-0.12.0**; re-measurement on 0.13.1 is pending — the Swift API is early-preview
+0.12.0**. The Swift API is early-preview
 and signatures may shift between releases, so rebuild on device after
-`bootstrap.sh` and fix the adapter if needed. M4 Max LiteRT run still pending.
-Per-device package: [`docs/litert-lm/`](../docs/litert-lm/); run commands in
-[`Yardstick_USER_RUNS.md`](../../Yardstick_USER_RUNS.md).
+`bootstrap.sh` and fix the adapter if needed.
+Per-device package: [`docs/litert-lm/`](../docs/litert-lm/).
 
 For reference, Google's own E2B model card reports **56.5 tok/s on iPhone 17
 Pro (GPU)** — a vendor figure, not a Yardstick measurement.

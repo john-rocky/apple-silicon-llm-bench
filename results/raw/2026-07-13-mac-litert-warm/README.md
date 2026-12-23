@@ -20,8 +20,8 @@ Notes:
   artifact, not a discrepancy.
 - Gemma-4-E2B Mac warm was verified separately the same day against the official card
   (152 decode / 7.5k prefill at 1,029-token prompt): `../2026-07-13-e2b-mac-webgpu/`.
-- The other 7 models of the June Mac LiteRT column could not be re-verified tonight — their
-  `.litertlm` artifacts are no longer on this Mac (deleted post-capture); re-download /
-  re-conversion is queued as follow-up. Their rows stay labelled with the June protocol.
+- The other 7 models of the June Mac LiteRT column were not re-verified: their
+  `.litertlm` artifacts are no longer on this Mac (deleted post-capture). Their rows stay
+  labelled with the June protocol.
 
 Raw logs: `qwen3_{0_6b,1_7b_int4,4b}_runs5.txt`.

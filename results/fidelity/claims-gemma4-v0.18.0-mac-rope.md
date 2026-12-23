@@ -140,8 +140,7 @@ in the output; the scorer (`scripts/fidelity_score.py`) and a separate substring
 - Every gpu arm returned the same output on all 10 reps of every case.
 - cpu (XNNPACK) control, one rep per case: the E2B original and E2B rope512 files pass all 49
   (the E2B rope512 file returns `$2,753,770.56` on `copy-amount-c2048-ear-en-30` on the cpu). The E4B
-  cpu arms were not run (the shared window queue had grown to 12–24 minutes per arm), so the cpu
-  side of the E4B rope512 case above is not measured.
+  cpu arms were not run, so the cpu side of the E4B rope512 case above is not measured.
 
 Raw: `claims-gemma-4-{E2B,E4B}-{original,rope512}-v0.18.0-mac-gpu.jsonl` and
 `claims-gemma-4-E2B-{original,rope512}-v0.18.0-mac-cpu.jsonl` (next to this file; one JSON line per
@@ -161,12 +160,11 @@ engine log has no version line, the version is the xcframework checksum above).
 
 ## Run record
 
-JST, 2026-10-15. Each arm is one runner process. The machine's shared measurement window was held
-by this run for the duration of each group below, so no other benchmark ran alongside. Two E4B
-original fp16 arms (`short`, `baseline`) ran at 07:12:08–07:13:44 in a gap between other runs, before
-the window form was adopted; everything else ran inside the windows listed.
+JST, 2026-10-15. Each arm is one runner process. No other benchmark ran alongside the groups
+below. Two E4B original fp16 arms (`short`, `baseline`) ran at 07:12:08–07:13:44;
+everything else ran in the groups listed.
 
-| window | taken | released | arms |
+| group | start | end | arms |
 |---|---|---|---|
 | E4B original fp16 (`long`, `cross4096`) | 07:22:37 | 07:24:47 | 2 |
 | E4B rope2048 fp16 | 07:25:49 | 07:29:50 | 4 |
@@ -187,7 +185,7 @@ the window form was adopted; everything else ran inside the windows listed.
 | own suite, E2B original cpu and E2B rope512 cpu (1 rep) | 11:17:16 | 11:23:47 | 2 |
 
 No timeouts, no errors in the recorded arms (one earlier `long` E4B original fp16 run was killed
-after 21 cases when another job's measurement window opened, and rerun in full inside the first window; its
+after 21 cases when the machine was no longer idle, and rerun in full in the first group; its
 partial file is not included). Engine logs: `claims-gemma4-v0.18.0-mac-rope/logs/` (the complete
 stderr of each runner process, with the home directory in the wrapper's header lines shortened to
 `~`). Raw records: `claims-gemma4-v0.18.0-mac-rope/raw/<cases>__<model>-<file>__<backend>-<activations>.jsonl`,
