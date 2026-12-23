@@ -57,7 +57,7 @@ xcodebuild -project ios/BenchmarkApp/BenchmarkApp.xcodeproj -scheme BenchmarkApp
   -configuration Release -destination "generic/platform=iOS" \
   -skipPackagePluginValidation -skipMacroValidation -allowProvisioningUpdates \
   PRODUCT_BUNDLE_IDENTIFIER="com.daisukemajima.llmbench" \
-  DEVELOPMENT_TEAM=MFN25KNUGJ CODE_SIGN_STYLE=Automatic build
+  DEVELOPMENT_TEAM=<your team id> CODE_SIGN_STYLE=Automatic build
 ```
 - Every flag is required. `-skipPackagePluginValidation`: mlx-swift vendors a plugin whose trust
   prompt is GUI-only. `-allowProvisioningUpdates` + a **unique bundle id**: the canonical
